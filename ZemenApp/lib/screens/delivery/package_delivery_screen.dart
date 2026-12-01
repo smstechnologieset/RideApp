@@ -13,7 +13,7 @@ class PackageDeliveryScreen extends StatefulWidget {
 }
 
 class _PackageDeliveryScreenState extends State<PackageDeliveryScreen> {
-  String _category = 'Documents', _mode = 'Moto courier';
+  String _category = 'Documents', _mode = 'Moto courier', _payment = 'Cash';
   int _pickup = 0, _destination = 1;
   final _name = TextEditingController(text: 'Demo recipient');
   final _phone = TextEditingController(text: '911234567');
@@ -43,7 +43,7 @@ class _PackageDeliveryScreenState extends State<PackageDeliveryScreen> {
         title: const Text('Delivery request preview'),
         content: SingleChildScrollView(
           child: Text(
-            '$_category · $_mode\n\nFrom: ${demoPlaces[_pickup].name}\nTo: ${demoPlaces[_destination].name}\nRecipient: ${_name.text.trim()}\nPhone: ${DemoStore.normalizePhone(_phone.text)}\nSample quote: $_quote ETB · Cash\n\nThis preview does not create a delivery or dispatch a courier.',
+            '$_category · $_mode\n\nFrom: ${demoPlaces[_pickup].name}\nTo: ${demoPlaces[_destination].name}\nRecipient: ${_name.text.trim()}\nPhone: ${DemoStore.normalizePhone(_phone.text)}\nSample quote: $_quote ETB · $_payment\n\nThis preview does not create a delivery or dispatch a courier.',
           ),
         ),
         actions: [
@@ -124,6 +124,29 @@ class _PackageDeliveryScreenState extends State<PackageDeliveryScreen> {
               ],
             ),
             const SizedBox(height: 22),
+            const Text(
+              'Payment',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final method in ['Cash', 'Chapa'])
+                  ChoiceChip(
+                    avatar: Icon(
+                      method == 'Cash'
+                          ? Icons.payments_outlined
+                          : Icons.account_balance_wallet_outlined,
+                      size: 18,
+                    ),
+                    label: Text(method),
+                    selected: _payment == method,
+                    onSelected: (_) => setState(() => _payment = method),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 22),
             ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: GebetaMapWidget(
@@ -193,10 +216,10 @@ class _PackageDeliveryScreenState extends State<PackageDeliveryScreen> {
             const SizedBox(height: 24),
             Row(
               children: [
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Sample quote · Cash',
-                    style: TextStyle(color: AppColors.outline),
+                    'Sample quote · $_payment',
+                    style: const TextStyle(color: AppColors.outline),
                   ),
                 ),
                 Text(

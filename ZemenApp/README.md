@@ -1,6 +1,6 @@
 # ZemenGo customer demo
 
-ZemenGo combines a customer ride demonstration with food and document/package previews. **Zemen Pro is the separate driver app**, not a role inside this application.
+ZemenGo combines a customer ride demonstration with local food ordering and document/package previews. **Zemen Pro** is the separate partner app for drivers and restaurants, not a role inside this application.
 
 The UI polish pass introduces a compact service home, account menu, a persistent live map through booking/matching/tracking/arrival, draggable ride sheets, pinned primary actions, realistic vehicle photographs/markers, saved addresses and functional local settings. Eleven original bundled images now illustrate onboarding, services, food, packages and the demo driver. The extra custom badge above the map has been removed. The installed app version remains 1.0.0; the polished APK uses build number 4. [Imagery and final generation prompts](docs/generated-imagery.md).
 
@@ -34,12 +34,12 @@ The supplied ZemenGo image is stored unchanged in `assets/branding/zemengo_logo.
 4. Tap **Where to?**. Use the preselected Bole Bulbula/Piassa locations, choose other curated Addis locations, search Gebeta, or tap a point on the live Android map.
 5. Choose a vehicle. The app uses the Gebeta route when available and stores the exact quoted demo fare. If directions are unavailable, it clearly labels the fallback as a demo estimate; it does not draw a fabricated road route.
 6. Request the ride. A simulated driver is assigned after about three seconds. Tap **Start demo ride**, show simulated progress on the real map, then **Finish demo ride**.
-7. Save a rating, open the receipt, and revisit it from **Home > Trips** or **Menu > Trips**. Vehicle, addresses and totals come from the saved booking. Cash is simulated; no real payment is collected.
-8. Show **Food** sample menus and the **Package** booking preview. Neither creates a live order or dispatches a courier.
+7. Save a rating, open the receipt, and revisit it from **Home > Trips** or **Menu > Trips**. Vehicle, addresses and totals come from the saved booking. Cash and Chapa are simulated; no real payment is collected.
+8. Show the food flow: discover Kategna or Tomoca, add dishes, choose Cash or Chapa, place the order, then use the demo control to advance Submitted -> Accepted -> Preparing -> Ready -> Collected -> Delivered. The package screen remains a booking preview and does not dispatch a courier.
 
-Before a fresh rehearsal, use **Menu > Settings > Reset demo data**. This removes this app's demo profile/session/trips, saved places, reports and preferences. Logging out keeps local demo history and places. If a ride is in progress, Home and Trips let you resume it after reopening the app. Back returns home without cancelling; cancellation is a separate confirmed action in the expanded ride sheet.
+Before a fresh rehearsal, use **Menu > Settings > Reset demo data**. This removes this app's demo profile/session/trips, food orders and cart, saved places, reports and preferences. Logging out keeps local demo history and places. If a ride is in progress, Home and Trips let you resume it after reopening the app. Back returns home without cancelling; cancellation is a separate confirmed action in the expanded ride sheet.
 
-Tap the sheet handle or drag to reveal route/payment/options details. Cash remains the only demo method. **Menu > Saved places** adds Home, Work and custom addresses using live search or map selection. Settings persist quiet-map labels, haptic feedback and in-app ride alert banners. Calls/chat are clearly identified previews; ride issue categories save local demo reports without sending them.
+Tap the sheet handle or drag to reveal route/payment/options details. Cash and Chapa are the only demo methods. **Menu > Saved places** adds Home, Work and custom addresses using live search or map selection. Settings persist quiet-map labels, haptic feedback and in-app ride alert banners. Calls/chat are clearly identified previews; ride issue categories save local demo reports without sending them.
 
 ## Map behavior
 
@@ -69,7 +69,7 @@ flutter test --no-pub --dart-define=CAPTURE_DEMO=true --dart-define=DEMO_FONT_PA
 
 Preview images are written to `build/demo-previews/`. Widget rendering verifies Flutter layouts; the final native map must also be checked on Android.
 
-Verification on 28 October: all 34 tests passed. Static analysis has no errors or warnings; 32 existing informational lints remain in older prototype files. The release APK builds and passes APK Signature Scheme v2 verification. Android API 36 checks exercised real Gebeta tiles/routes, quiet styling, directional driver movement, sheet/details interaction, ratings, matching saved receipts (172 ETB Standard and 241 ETB Comfort), saved addresses and preference persistence across APK updates. The exact presentation phone still needs its installation and rehearsal. See [the polish handoff](docs/ui-polish-handoff.md).
+Verification on 30 November: `flutter analyze` reports no issues and all 37 tests pass. The earlier release APK passed APK Signature Scheme v2 verification. Android API 36 checks exercised real Gebeta tiles/routes, quiet styling, directional driver movement, sheet/details interaction, ratings, matching saved receipts (172 ETB Standard and 241 ETB Comfort), saved addresses and preference persistence across APK updates. The exact presentation phone still needs its installation and rehearsal. See [the polish handoff](docs/ui-polish-handoff.md).
 
 Current tooling may warn that Gebeta recommends NDK 27.2.12479018 while the installed SDK uses 27.0.12077973. Debug APK builds have succeeded with the installed version. Existing informational lints remain in legacy screen-gallery files and the illustrated map. These are separate from production readiness.
 
@@ -77,5 +77,5 @@ Current tooling may warn that Gebeta recommends NDK 27.2.12479018 while the inst
 
 `DemoStore` saves one canonical trip record and the demo profile using device preferences. Ride transitions are guarded and completion is idempotent. The normal app navigation uses the new customer journey and saved receipts. Old screen-gallery prototypes remain in source but are not exposed from the customer navigation.
 
-This is a presentation build, not the completed Phase 1 production milestone. Next work includes a live backend/database, server authentication, separate Zemen Pro app, real driver matching and location sharing, production payment integration, notifications, role/access control and broader device testing. The agreed scope and preparation checklist are in [the two-day plan](docs/two-day-client-demo-plan.md).
+This is a presentation build, not the completed Phase 1 production milestone. Next work includes a live backend/database, server authentication, connecting to Zemen Pro partner records, real driver matching and location sharing, production payment integration, notifications, role/access control and broader device testing. The agreed scope and preparation checklist are in [the two-day plan](docs/two-day-client-demo-plan.md).
 

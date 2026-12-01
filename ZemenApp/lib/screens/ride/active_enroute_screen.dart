@@ -32,8 +32,8 @@ class ActiveEnRouteScreen extends StatefulWidget {
 }
 
 class _ActiveEnRouteScreenState extends State<ActiveEnRouteScreen> {
-  int _etaMinutes = 18;
-  int _speedKmH = 42;
+  final int _etaMinutes = 18;
+  final int _speedKmH = 42;
 
   void _finishTrip() {
     Navigator.of(context).pushReplacement(
@@ -76,7 +76,7 @@ class _ActiveEnRouteScreenState extends State<ActiveEnRouteScreen> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.3),
+                      color: AppColors.primary.withValues(alpha: 0.3),
                       blurRadius: 18,
                       offset: const Offset(0, 6),
                     ),
@@ -87,7 +87,7 @@ class _ActiveEnRouteScreenState extends State<ActiveEnRouteScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: const Icon(
@@ -125,7 +125,7 @@ class _ActiveEnRouteScreenState extends State<ActiveEnRouteScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.15),
+                        color: Colors.white.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Column(
@@ -141,7 +141,7 @@ class _ActiveEnRouteScreenState extends State<ActiveEnRouteScreen> {
                           Text(
                             'km/h',
                             style: AppTypography.labelSm.copyWith(
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withValues(alpha: 0.8),
                               fontSize: 9,
                             ),
                           ),
@@ -169,7 +169,7 @@ class _ActiveEnRouteScreenState extends State<ActiveEnRouteScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
+                    color: Colors.black.withValues(alpha: 0.12),
                     blurRadius: 24,
                     offset: const Offset(0, -6),
                   ),
@@ -276,7 +276,7 @@ class _ActiveEnRouteScreenState extends State<ActiveEnRouteScreen> {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.tertiary.withOpacity(0.1),
+                            color: AppColors.tertiary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Row(

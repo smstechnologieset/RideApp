@@ -32,7 +32,7 @@ class DriverAssignedScreen extends StatefulWidget {
 }
 
 class _DriverAssignedScreenState extends State<DriverAssignedScreen> {
-  int _etaCountdown = 3;
+  final int _etaCountdown = 3;
 
   void _startTrip() {
     Navigator.of(context).pushReplacement(
@@ -74,11 +74,11 @@ class _DriverAssignedScreenState extends State<DriverAssignedScreen> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.onSurface.withOpacity(0.92),
+                  color: AppColors.onSurface.withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha: 0.2),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -152,7 +152,7 @@ class _DriverAssignedScreenState extends State<DriverAssignedScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
+                    color: Colors.black.withValues(alpha: 0.12),
                     blurRadius: 24,
                     offset: const Offset(0, -6),
                   ),
@@ -247,7 +247,7 @@ class _DriverAssignedScreenState extends State<DriverAssignedScreen> {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withOpacity(0.04),
+                                color: Colors.black.withValues(alpha: 0.04),
                                 blurRadius: 4,
                               ),
                             ],
@@ -282,7 +282,10 @@ class _DriverAssignedScreenState extends State<DriverAssignedScreen> {
                       children: [
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: () {},
+                            onPressed: () => ScaffoldMessenger.of(context)
+                                .showSnackBar(const SnackBar(
+                              content: Text('Demo: calls are simulated.'),
+                            )),
                             icon: const Icon(Icons.call_rounded, size: 18),
                             label: const Text('Call'),
                           ),
@@ -290,7 +293,10 @@ class _DriverAssignedScreenState extends State<DriverAssignedScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: OutlinedButton.icon(
-                            onPressed: () {},
+                            onPressed: () => ScaffoldMessenger.of(context)
+                                .showSnackBar(const SnackBar(
+                              content: Text('Demo: chat is simulated.'),
+                            )),
                             icon: const Icon(Icons.chat_bubble_outline_rounded, size: 18),
                             label: const Text('Message'),
                           ),
@@ -304,7 +310,10 @@ class _DriverAssignedScreenState extends State<DriverAssignedScreen> {
                           child: IconButton(
                             icon: const Icon(Icons.share_rounded),
                             color: AppColors.onSurfaceVariant,
-                            onPressed: () {},
+                            onPressed: () => ScaffoldMessenger.of(context)
+                                .showSnackBar(const SnackBar(
+                              content: Text('Demo: trip sharing is simulated.'),
+                            )),
                           ),
                         ),
                       ],

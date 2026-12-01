@@ -1,3 +1,10 @@
+<!--
+  ARCHIVED DESIGN EXPLORATION - NOT THE LIVE APP.
+  This file is an early HTML design mock kept for visual reference only.
+  The shipping customer app is ZemenApp/ and its payments are Cash or Chapa only.
+  Any Telebirr, CBE Birr or other wallet references below are historical and must
+  not be copied into the app. See ../../PROJECT_GUIDE.md before using this file.
+-->
 <!-- ZemenGo - Package Delivery Express -->
 <!DOCTYPE html>
 

@@ -124,17 +124,26 @@ class DemoStore extends ChangeNotifier {
     List<List<double>> route = const [],
     bool liveRoute = false,
     String pickupNote = '',
+    String paymentMethod = 'Cash',
   }) async {
     if (activeTrip != null) return activeTrip!;
     if (distanceKm <= 0 || !distanceKm.isFinite) {
       throw ArgumentError('Invalid distance');
     }
+    if (!const ['Cash', 'Chapa'].contains(paymentMethod)) {
+      throw ArgumentError('Choose Cash or Chapa');
+    }
     final option = demoRideOptions(
       distanceKm,
     ).firstWhere((r) => r.id == rideId);
     final now = DateTime.now();
+    var tripId = 'ZG-${now.microsecondsSinceEpoch}';
+    var suffix = 1;
+    while (_trips.any((t) => t.id == tripId)) {
+      tripId = 'ZG-${now.microsecondsSinceEpoch}-${suffix++}';
+    }
     final trip = DemoTrip(
-      id: 'ZG-${now.microsecondsSinceEpoch}',
+      id: tripId,
       pickup: pickup,
       destination: destination,
       rideId: rideId,
@@ -145,6 +154,7 @@ class DemoStore extends ChangeNotifier {
       route: route,
       liveRoute: liveRoute,
       pickupNote: pickupNote.trim(),
+      paymentMethod: paymentMethod,
     );
     _trips.add(trip);
     await _changed();
@@ -156,8 +166,10 @@ class DemoStore extends ChangeNotifier {
     if (index < 0) return false;
     final trip = _trips[index];
     final allowed = switch (trip.status) {
-      RideStatus.searching => {RideStatus.assigned, RideStatus.cancelled},
-      RideStatus.assigned => {RideStatus.inProgress, RideStatus.cancelled},
+      RideStatus.requested => {RideStatus.assigned, RideStatus.cancelled},
+      RideStatus.assigned => {RideStatus.accepted, RideStatus.cancelled},
+      RideStatus.accepted => {RideStatus.arrived, RideStatus.cancelled},
+      RideStatus.arrived => {RideStatus.inProgress, RideStatus.cancelled},
       RideStatus.inProgress => {RideStatus.completed},
       _ => <RideStatus>{},
     };
@@ -171,8 +183,16 @@ class DemoStore extends ChangeNotifier {
     return true;
   }
 
-  Future<void> rate(String id, int rating) async {
+  Future<bool> updatePaymentMethod(String id, String method) async {
+    if (!const ['Cash', 'Chapa'].contains(method)) return false;
     final index = _trips.indexWhere((t) => t.id == id);
+    if (index < 0 || !_trips[index].active) return false;
+    _trips[index] = _trips[index].copyWith(paymentMethod: method);
+    await _changed();
+    return true;
+  }
+
+  Future<void> rate(String id, int rating) async {    final index = _trips.indexWhere((t) => t.id == id);
     if (index < 0 ||
         rating < 1 ||
         rating > 5 ||

@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
 import 'ride_models.dart';
 
-enum RideStatus { searching, assigned, inProgress, completed, cancelled }
+enum RideStatus {
+  requested,
+  assigned,
+  accepted,
+  arrived,
+  inProgress,
+  completed,
+  cancelled,
+}
 
 typedef RideDraft = ({RidePlace pickup, RidePlace destination});
 
@@ -92,11 +100,12 @@ class DemoTrip {
     required this.createdAt,
     this.route = const [],
     this.liveRoute = false,
-    this.status = RideStatus.searching,
+    this.status = RideStatus.requested,
     this.completedAt,
     this.rating,
     this.pickupNote = '',
     this.progress = 0,
+    this.paymentMethod = 'Cash',
   });
 
   final String id;
@@ -114,6 +123,7 @@ class DemoTrip {
   final int? rating;
   final String pickupNote;
   final double progress;
+  final String paymentMethod;
 
   RideOption get option =>
       demoRideOptions(distanceKm).firstWhere((r) => r.id == rideId);
@@ -122,8 +132,10 @@ class DemoTrip {
   bool get active =>
       status != RideStatus.completed && status != RideStatus.cancelled;
   String get statusLabel => switch (status) {
-    RideStatus.searching => 'Finding a driver',
+    RideStatus.requested => 'Finding a driver',
     RideStatus.assigned => 'Driver assigned',
+    RideStatus.accepted => 'Driver accepted',
+    RideStatus.arrived => 'Driver arrived',
     RideStatus.inProgress => 'On your way',
     RideStatus.completed => 'Completed',
     RideStatus.cancelled => 'Cancelled',
@@ -134,6 +146,7 @@ class DemoTrip {
     DateTime? completedAt,
     int? rating,
     double? progress,
+    String? paymentMethod,
   }) => DemoTrip(
     id: id,
     pickup: pickup,
@@ -150,6 +163,7 @@ class DemoTrip {
     rating: rating ?? this.rating,
     pickupNote: pickupNote,
     progress: progress ?? this.progress,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
   );
 
   Map<String, dynamic> toJson() => {
@@ -168,6 +182,7 @@ class DemoTrip {
     'rating': rating,
     'pickupNote': pickupNote,
     'progress': progress,
+    'paymentMethod': paymentMethod,
   };
 
   factory DemoTrip.fromJson(Map<String, dynamic> value) => DemoTrip(
@@ -194,6 +209,7 @@ class DemoTrip {
     rating: value['rating'] as int?,
     pickupNote: value['pickupNote'] as String? ?? '',
     progress: (value['progress'] as num?)?.toDouble().clamp(0, 1) ?? 0,
+    paymentMethod: value['paymentMethod'] == 'Chapa' ? 'Chapa' : 'Cash',
   );
 }
 

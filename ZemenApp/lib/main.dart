@@ -6,6 +6,7 @@ import 'screens/onboarding/splash_screen.dart';
 import 'screens/home/main_shell_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'core/state/demo_store.dart';
+import 'core/state/food_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +16,7 @@ Future<void> main() async {
     DemoStore.instance.storageError =
         'Local storage is unavailable on this device.';
   }
+  await FoodStore.instance.initialize();
 
   // Set status bar styling to match modern transparent iOS/Android UI
   SystemChrome.setSystemUIOverlayStyle(

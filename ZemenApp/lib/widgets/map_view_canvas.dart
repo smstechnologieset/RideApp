@@ -77,11 +77,11 @@ class _MapViewCanvasState extends State<MapViewCanvas>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: AppColors.onSurface.withOpacity(0.85),
+                  color: AppColors.onSurface.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
+                      color: Colors.black.withValues(alpha: 0.15),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -112,7 +112,7 @@ class _MapViewCanvasState extends State<MapViewCanvas>
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.12),
+                    color: Colors.black.withValues(alpha: 0.12),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
@@ -213,7 +213,7 @@ class AddisMapPainter extends CustomPainter {
 
       // Route Outer Glow / Shadow
       final glowPaint = Paint()
-        ..color = AppColors.primaryContainer.withOpacity(0.3)
+        ..color = AppColors.primaryContainer.withValues(alpha: 0.3)
         ..strokeWidth = 10
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round;
@@ -247,7 +247,7 @@ class AddisMapPainter extends CustomPainter {
 
       // Driver ripple pulse
       final ripplePaint = Paint()
-        ..color = AppColors.primaryContainer.withOpacity((1 - pulseValue) * 0.5)
+        ..color = AppColors.primaryContainer.withValues(alpha: (1 - pulseValue) * 0.5)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
       canvas.drawCircle(driverPos, 12 + (pulseValue * 18), ripplePaint);
@@ -271,7 +271,7 @@ class AddisMapPainter extends CustomPainter {
         final alpha = ((1.0 - currentFraction) * 0.5).clamp(0.0, 1.0);
 
         final radarCirclePaint = Paint()
-          ..color = AppColors.primary.withOpacity(alpha)
+          ..color = AppColors.primary.withValues(alpha: alpha)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5;
         canvas.drawCircle(center, radius, radarCirclePaint);

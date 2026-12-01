@@ -43,7 +43,7 @@ class TripCompletedScreen extends StatelessWidget {
                 width: 88,
                 height: 88,
                 decoration: BoxDecoration(
-                  color: AppColors.tertiary.withOpacity(0.12),
+                  color: AppColors.tertiary.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: Center(
@@ -89,11 +89,11 @@ class TripCompletedScreen extends StatelessWidget {
                   color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: AppColors.outlineVariant.withOpacity(0.4),
+                    color: AppColors.outlineVariant.withValues(alpha: 0.4),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 16,
                       offset: const Offset(0, 4),
                     ),
@@ -138,7 +138,7 @@ class TripCompletedScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            'Paid via Telebirr',
+                            'Paid via Chapa',
                             style: AppTypography.labelSm.copyWith(
                               color: AppColors.onSecondaryFixed,
                               fontSize: 10,

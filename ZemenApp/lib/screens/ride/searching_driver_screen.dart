@@ -25,7 +25,7 @@ class SearchingDriverScreen extends StatefulWidget {
     ),
     this.pickup = 'Bole Bulbula, Gate 2',
     this.destination = 'Piassa, Churchill Avenue, Office 402',
-    this.paymentMethod = 'telebirr',
+    this.paymentMethod = 'Cash',
   });
 
   @override
@@ -90,7 +90,7 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.12),
+                          color: Colors.black.withValues(alpha: 0.12),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -112,7 +112,7 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
+                          color: Colors.black.withValues(alpha: 0.1),
                           blurRadius: 10,
                           offset: const Offset(0, 3),
                         ),
@@ -159,7 +159,7 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 24,
                     offset: const Offset(0, -6),
                   ),
@@ -175,7 +175,7 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                       width: 60,
                       height: 60,
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -279,9 +279,9 @@ class _SearchingDriverScreenState extends State<SearchingDriverScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                widget.paymentMethod == 'telebirr'
-                                    ? 'Telebirr'
-                                    : 'Cash',
+                                widget.paymentMethod == 'Cash'
+                                    ? 'Cash'
+                                    : 'Chapa',
                                 style: AppTypography.bodyMdMedium.copyWith(
                                   color: AppColors.onSurface,
                                   fontWeight: FontWeight.w700,

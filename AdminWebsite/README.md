@@ -6,7 +6,7 @@ A local administration demo for the ZemenGo client presentation. English, Addis 
 
 Double-click **Start-Admin.cmd** in this folder, then open **http://127.0.0.1:5173/**. Keep its terminal window open. Press Ctrl+C when finished.
 
-The build and dependencies are already present on this laptop. No hosting, domain, payment account, or SMS purchase is needed. The launch file uses the compiled build for presentation. If the website is already running on port 5173, use that browser tab instead of starting a second server.
+The launcher checks for dependencies and the compiled build. On a fresh checkout it runs `npm.cmd ci` and `npm.cmd run build` once; both steps require internet the first time. No hosting, domain, payment account, or SMS purchase is needed. The launch file then serves the compiled build for presentation. If the website is already running on port 5173, use that browser tab instead of starting a second server.
 
 For development, open PowerShell in this folder:
 
@@ -41,7 +41,7 @@ Use **Settings → Export backup** before a rehearsal if you want to restore the
 
 The existing map key is in ignored `.env.local`. `.env.example` documents the variable without including a key. Restart the dev server after changing environment variables; rebuild for the presentation launcher. A map preview with a retry control is available if the live map fails. Provider attribution is retained.
 
-This is a browser-local demo. Staff selection demonstrates permission behavior without real sign-in. Payments, OTP/SMS, push messages, driver events, and financial approvals do not contact real services. Sample documents are marked as samples; uploaded evidence remains local. The Flutter customer app and future Zemen Pro app do not yet share a backend with this website. Restaurant branches, menus, and partner order handling belong in the future Zemen Pro restaurant workspace.
+This is a browser-local demo. Staff selection demonstrates permission behavior without real sign-in. Payments, OTP/SMS, push messages, driver events, and financial approvals do not contact real services. Sample documents are marked as samples; uploaded evidence remains local. The Flutter customer app (ZemenApp) and partner app (Zemen Pro) do not yet share a backend with this website. Restaurant menus, availability, hours and order handling are demonstrated in the separate Zemen Pro restaurant workspace; branches and settlements remain admin scope.
 
 Office locations are curated Addis Ababa landmarks; distances and duration are entered for the sample quote. Displayed routes and vehicle positions are simulated. Live search, directions, GPS and dispatch integrations require the shared backend and provider adapters.
 
@@ -60,9 +60,9 @@ The domain suite verifies permissions, independent approvals, evidence expiry an
 - `src/pages.tsx`: administration modules and record workflows.
 - `src/components.tsx`: shared tables, charts, forms and dialogs.
 - `src/OperationsMap.tsx`: basemap and simulated tracking adapter.
-- `public/images/`: existing ZemenGo imagery reused from CustomerApp.
+- `public/images/`: existing ZemenGo imagery reused from ZemenApp.
 - `dist/`: generated presentation build; regenerate after changes.
 
 ## Following this demo
 
-Build the shared API and server-side authentication/permissions, then connect CustomerApp and the Zemen Pro driver/restaurant workspaces. Server validation, document storage, webhook verification, real notifications, operational security and payment reconciliation are required before live use. The local command rules and data types provide examples for that implementation; browser state and local audit history are editable and are not production controls.
+Build the shared API and server-side authentication/permissions, then connect ZemenApp and the Zemen Pro driver/restaurant workspaces. Server validation, document storage, webhook verification, real notifications, operational security and payment reconciliation are required before live use. The local command rules and data types provide examples for that implementation; browser state and local audit history are editable and are not production controls.

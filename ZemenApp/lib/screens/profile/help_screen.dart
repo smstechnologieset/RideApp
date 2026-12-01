@@ -42,7 +42,7 @@ class HelpScreen extends StatelessWidget {
             ),
             _answer(
               'How does payment work?',
-              'Cash is the demo method. No money is collected and no wallet or card purchase is required.',
+              'Cash and Chapa are the demo methods. No money is collected and no wallet or card purchase is required.',
             ),
             _answer(
               'What if I leave a ride?',
@@ -50,11 +50,11 @@ class HelpScreen extends StatelessWidget {
             ),
             _answer(
               'How do I sign in or reset?',
-              'Use a valid Ethiopian phone number and the demo code 8429. Account → Settings → Reset demo data starts a fresh presentation. Reset removes local profile, places, reports and trips.',
+              'Use a valid Ethiopian phone number and the demo code 8429. Account → Settings → Reset demo data starts a fresh presentation. Reset removes local profile, food orders, places, reports and trips.',
             ),
             _answer(
               'What about Food, Package and Zemen Pro?',
-              'Food and Package are previews. Zemen Pro is the separate driver mobile app. Calls, chat, delivery dispatch and live support are later integrations.',
+              'Food ordering works locally with simulated restaurant and courier stages. Package is a booking preview. Zemen Pro is the separate partner app for drivers and restaurants. Calls, chat, real dispatch and live support are later integrations.',
             ),
           ],
         ),

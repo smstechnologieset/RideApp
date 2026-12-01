@@ -6,7 +6,7 @@ Validated on 29 October 2026. This guide describes the local administration demo
 
 Double-click `C:\SMS\RideApp\AdminWebsite\Start-Admin.cmd`, then visit **http://127.0.0.1:5173/**. Keep the server terminal open. If a server is already running, use its existing tab. Stop it with Ctrl+C before starting a replacement server.
 
-The customer application remains in CustomerApp. DriverApp is reserved for Zemen Pro, including its future restaurant workspace. RestaurantWebsite has been removed.
+The customer application remains in ZemenApp. ZemenPro is the partner app with driver and restaurant workspaces. RestaurantWebsite has been removed.
 
 Use the same browser profile and address throughout the presentation. IndexedDB stores the scenario locally. Other browsers, ports and hostnames have separate data. No new purchase or live payment/SMS setup is needed. Internet is required for the actual Gebeta basemap; local records and workflows still work without it.
 
@@ -61,4 +61,4 @@ The customer app and administration site have separate local datasets. A ride bo
 
 ## Next implementation stage
 
-Implement shared backend records, authenticated staff identities and server-side permission enforcement first. Then connect CustomerApp, the Zemen Pro driver workspace and restaurant workspace to application review and trip events. Add secure document storage, actual GPS/directions, provider-verified Chapa webhooks, notification delivery and transactional reconciliation before live operations. Purchases and production provider activation can wait until the integration scope is agreed.
+Implement shared backend records, authenticated staff identities and server-side permission enforcement first. Then connect ZemenApp, the Zemen Pro driver workspace and restaurant workspace to application review and trip events. Add secure document storage, actual GPS/directions, provider-verified Chapa webhooks, notification delivery and transactional reconciliation before live operations. Purchases and production provider activation can wait until the integration scope is agreed.

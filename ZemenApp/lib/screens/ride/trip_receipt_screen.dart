@@ -52,11 +52,11 @@ class TripReceiptScreen extends StatelessWidget {
                   color: AppColors.surfaceContainerLowest,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: AppColors.outlineVariant.withOpacity(0.5),
+                    color: AppColors.outlineVariant.withValues(alpha: 0.5),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
+                      color: Colors.black.withValues(alpha: 0.04),
                       blurRadius: 20,
                       offset: const Offset(0, 6),
                     ),
@@ -103,7 +103,7 @@ class TripReceiptScreen extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.tertiary.withOpacity(0.1),
+                            color: AppColors.tertiary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
@@ -193,7 +193,7 @@ class TripReceiptScreen extends StatelessWidget {
 
                     const SizedBox(height: 12),
 
-                    // Telebirr Transaction Card
+                    // Chapa Transaction Card
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -213,13 +213,13 @@ class TripReceiptScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Paid via Telebirr SuperApp',
+                                  'Paid via Chapa',
                                   style: AppTypography.bodyMdMedium.copyWith(
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
-                                  'TXN9823487219 • Telebirr Ref: 48928',
+                                  'TXN9823487219 • Chapa Ref: 48928',
                                   style: AppTypography.labelSm.copyWith(
                                     color: AppColors.onSurfaceVariant,
                                     fontSize: 10,

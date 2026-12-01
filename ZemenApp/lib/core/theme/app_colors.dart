@@ -50,8 +50,7 @@ class AppColors {
   static const Color onErrorContainer = Color(0xFF93000A);
 
   // Local Brand Identity (Ethiopia Ecosystem)
-  static const Color telebirr = Color(0xFF0072BC);
-  static const Color cbeBirr = Color(0xFF7A1C7A);
+  static const Color chapa = Color(0xFF0072BC);
   static const Color ethiopianGreen = Color(0xFF009A44);
   static const Color ethiopianYellow = Color(0xFFFED100);
   static const Color ethiopianRed = Color(0xFFEF3340);

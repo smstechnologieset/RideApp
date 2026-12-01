@@ -109,7 +109,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               SettingRow(
                 title: 'Payment',
-                subtitle: 'Cash · Demo',
+                subtitle: 'Cash or Chapa · Demo',
                 icon: Icons.payments_outlined,
                 onTap: () => _open(context, const PaymentMethodsScreen()),
               ),

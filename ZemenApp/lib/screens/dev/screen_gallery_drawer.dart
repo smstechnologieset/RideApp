@@ -186,7 +186,7 @@ class ScreenGalleryDrawer extends StatelessWidget {
                   ),
                   _buildScreenTile(
                     context,
-                    title: '18. Trip Receipt & Telebirr',
+                    title: '18. Trip Receipt & Chapa',
                     icon: Icons.receipt_long_rounded,
                     screen: const TripReceiptScreen(),
                   ),
@@ -200,7 +200,7 @@ class ScreenGalleryDrawer extends StatelessWidget {
                   ),
                   _buildScreenTile(
                     context,
-                    title: '20. Payment Methods & Telebirr',
+                    title: '20. Payment Methods & Chapa',
                     icon: Icons.account_balance_wallet_rounded,
                     screen: const PaymentMethodsScreen(),
                   ),

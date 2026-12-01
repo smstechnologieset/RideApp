@@ -46,6 +46,21 @@ void main() {
     expect(first.baseFare + first.distanceFare, first.fare);
   });
 
+  test('payment method can change only while the ride is active', () async {
+    final trip = await book();
+    expect(trip.paymentMethod, 'Cash');
+    expect(await store.updatePaymentMethod(trip.id, 'Chapa'), isTrue);
+    expect(store.trips.single.paymentMethod, 'Chapa');
+    expect(await store.updatePaymentMethod(trip.id, 'Telebirr'), isFalse);
+    await store.transition(trip.id, RideStatus.assigned);
+    await store.transition(trip.id, RideStatus.accepted);
+    await store.transition(trip.id, RideStatus.arrived);
+    await store.transition(trip.id, RideStatus.inProgress);
+    await store.transition(trip.id, RideStatus.completed);
+    expect(await store.updatePaymentMethod(trip.id, 'Cash'), isFalse);
+    expect(store.trips.single.paymentMethod, 'Chapa');
+  });
+
   test('cancelled matching cannot assign a driver later', () async {
     final trip = await book();
     expect(await store.transition(trip.id, RideStatus.cancelled), isTrue);
@@ -58,6 +73,8 @@ void main() {
     final trip = await book();
     expect(await store.transition(trip.id, RideStatus.completed), isFalse);
     expect(await store.transition(trip.id, RideStatus.assigned), isTrue);
+    expect(await store.transition(trip.id, RideStatus.accepted), isTrue);
+    expect(await store.transition(trip.id, RideStatus.arrived), isTrue);
     expect(await store.transition(trip.id, RideStatus.inProgress), isTrue);
     expect(await store.transition(trip.id, RideStatus.cancelled), isFalse);
     expect(await store.transition(trip.id, RideStatus.completed), isTrue);
@@ -77,6 +94,8 @@ void main() {
       );
       final trip = await book();
       await store.transition(trip.id, RideStatus.assigned);
+      await store.transition(trip.id, RideStatus.accepted);
+      await store.transition(trip.id, RideStatus.arrived);
       await store.transition(trip.id, RideStatus.inProgress);
       await store.transition(trip.id, RideStatus.completed);
       await store.rate(trip.id, 4);
@@ -153,6 +172,8 @@ void main() {
         pickupNote: '  By the main gate  ',
       );
       await store.transition(trip.id, RideStatus.assigned);
+      await store.transition(trip.id, RideStatus.accepted);
+      await store.transition(trip.id, RideStatus.arrived);
       await store.transition(trip.id, RideStatus.inProgress);
       await store.saveProgress(trip.id, .5);
       await store.saveProgress(trip.id, .2);

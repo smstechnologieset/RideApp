@@ -29,13 +29,13 @@ No hosting, domain, merchant activation, SMS purchase, or new paid account is ne
 
 ## 2. Platform decisions and boundaries
 
-**CustomerApp:** The existing ZemenGo customer application remains the customer experience. Its current records are stored on the phone. This admin demo will use its own coherent sample dataset; it will not claim to receive live records from that APK.
+**ZemenApp:** The existing ZemenGo customer application remains the customer experience. Its current records are stored on the phone. This admin demo will use its own coherent sample dataset; it will not claim to receive live records from that APK.
 
-**DriverApp / Zemen Pro:** Your latest decision expands Zemen Pro into a partner mobile app with distinct driver and restaurant workspaces. Drivers apply and later manage jobs there. Restaurant operators apply and later manage their restaurants there. Someone with both approved roles can switch workspaces; the two experiences keep separate permissions and navigation. The directory can remain named `DriverApp` while the product is called Zemen Pro.
+**Zemen Pro:** Zemen Pro is a partner mobile app with distinct driver and restaurant workspaces, built in the `ZemenPro` directory. Drivers apply and later manage jobs there. Restaurant operators apply and later manage their restaurants there. Someone with both approved roles can switch workspaces; the two experiences keep separate permissions and navigation. The product name is Zemen Pro and the Android package is `com.zemengo.pro`.
 
 **AdminWebsite:** Access is for staff invited or created by the owner/admin. Driver approval unlocks the driver workspace in Zemen Pro; restaurant approval unlocks the restaurant workspace. Approval does not create staff access to AdminWebsite. This is the proposed interpretation of “full access after approval.”
 
-**RestaurantWebsite:** Removed at your request. Restaurant self-service has moved to the planned Zemen Pro restaurant workspace. Building that mobile workspace is a later task; this plan only defines its relationship with administration.
+**RestaurantWebsite:** Removed at your request. Restaurant self-service has moved to the Zemen Pro restaurant workspace, which now exists as an independent local demo. This plan defines only its relationship with administration.
 
 **Shared backend:** A future backend will connect these experiences. For the presentation, incoming Zemen Pro applications, app support messages, GPS events, payment outcomes, SMS, and push notifications are explicitly simulated.
 
@@ -250,7 +250,7 @@ If a later fare adjustment creates a shortfall, complete the current passenger j
 
 **Trip complete** means the service finished. **Payment confirmed** means its collection has been recorded or verified. **Payout settled** means funds owed by the platform have been paid out and reconciled. These appear as separate statuses in the website.
 
-The two customer payment choices remain Cash and Chapa. A direct transfer to a driver's own Telebirr account can be recorded as an external collection channel under the pay-driver/cash workflow, with a reported reference and confirmation status. It is not presented as a verified Chapa transaction or an additional integrated payment option.
+The two customer payment choices remain Cash and Chapa. A direct transfer to a driver's own wallet or bank account can be recorded as an external collection channel under the pay-driver/cash workflow, with a reported reference and confirmation status. It is not presented as a verified Chapa transaction or an additional integrated payment option.
 
 ### Cash / customer pays the driver
 
@@ -327,7 +327,7 @@ The demo's application checks model the intended rules. Production requires back
 
 Plan API/data boundaries for staff/roles; customers; partner accounts; applications/documents/inspections; vehicles; service eligibility; trips/assignments; price versions; payment attempts; wallet/ledger entries; payouts/refunds; restaurants/branches/menus/orders; delivery attempts/OTP proof; support cases; promotions; notifications; and audit events.
 
-The existing proposal's NestJS/TypeScript and PostgreSQL direction remains suitable for later evaluation. CustomerApp, the driver and restaurant workspaces in Zemen Pro, and AdminWebsite will connect to the same backend. Exact live provider versions, secrets, merchant setup, production hosting, and cross-app synchronization are later integration tasks, not requirements to purchase services now.
+The existing proposal's NestJS/TypeScript and PostgreSQL direction remains suitable for later evaluation. ZemenApp, the driver and restaurant workspaces in Zemen Pro, and AdminWebsite will connect to the same backend. Exact live provider versions, secrets, merchant setup, production hosting, and cross-app synchronization are later integration tasks, not requirements to purchase services now.
 
 ## 9. Build order and presentation checkpoints
 
@@ -370,7 +370,7 @@ All five checkpoints are the intended admin demo scope. The same-presentation de
 13. A completed trip with a pending/failed/disputed payment remains visible in finance. Driver completion cannot automatically turn that payment into verified success.
 14. Duplicate completion/payment/approval events do not duplicate ledger entries, payouts, receipts, or report totals.
 15. A refund or payout can remain pending or fail after approval; the exception is actionable and auditable. Refunds are capped by remaining collected funds, and overlapping payout batches cannot spend the same payable balance. Cash refunds identify the party issuing the money and require separate execution confirmation.
-16. Restaurant approval links to its future Zemen Pro workspace, with administrative oversight and separately controlled finance access.
+16. Restaurant approval links to its Zemen Pro restaurant workspace, with administrative oversight and separately controlled finance access.
 17. Wrong, expired, used, or locked OTPs cannot complete package delivery. A correct simulated recipient OTP produces a proof record; failed delivery and return have separate histories.
 18. Support cases from all planned channels can be assigned, linked, escalated, resolved, reopened, and audited. Safety restrictions and appeals remain traceable.
 19. Every analytics family has useful sample content, shared filters, and drill-down. Exports match the displayed records and are permission controlled.
@@ -402,4 +402,4 @@ Use sample-data labels throughout. Explain that the website demonstrates the int
 - New pricing affects new quotes; settled records are corrected through linked adjustments/reversals.
 - The complete demo has all 18 administration areas above, with rides receiving the first end-to-end implementation and other services using coherent local simulations.
 
-This document records the approved scope. The local administration demo was subsequently implemented; consult README.md and docs/DEMO_HANDOFF.md for the current build, verified flows and integration boundaries. The shared backend, Zemen Pro workspaces and live payment/notification integrations remain future work.
+This document records the approved scope. The local administration demo was subsequently implemented; consult README.md and docs/DEMO_HANDOFF.md for the current build, verified flows and integration boundaries. The Zemen Pro driver and restaurant workspaces exist as independent local demos. The shared backend and live payment/notification integrations remain future work.

@@ -10,33 +10,31 @@ class PaymentMethodsScreen extends StatelessWidget {
     body: ListView(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
       children: [
-        const SectionLabel('Your payment method'),
+        const SectionLabel('Accepted methods'),
         const GroupedSection(
           children: [
             SettingRow(
               title: 'Cash',
-              subtitle: 'Selected for demo rides',
+              subtitle: 'Pay the driver or courier directly',
               icon: Icons.payments_outlined,
-              trailing: Icon(
-                Icons.check_circle_rounded,
-                color: AppColors.primary,
-              ),
+            ),
+            SettingRow(
+              title: 'Chapa',
+              subtitle: 'Simulated digital payment · no money collected',
+              icon: Icons.account_balance_wallet_outlined,
             ),
           ],
         ),
         const SizedBox(height: 20),
         const Text(
-          'No money is collected or transferred in this demo.',
+          'Choose Cash or Chapa when you book a ride, order food or preview a '
+          'package. No money is collected or transferred in this demo, and no '
+          'top-up or bank card is needed for the presentation.',
           style: TextStyle(
             fontSize: 14,
             color: AppColors.onSurfaceVariant,
             height: 1.5,
           ),
-        ),
-        const SectionLabel('Digital payments'),
-        const Text(
-          'Wallets and cards will be connected in a later phase. No top-up or bank card is needed for the presentation.',
-          style: TextStyle(fontSize: 13, color: AppColors.outline, height: 1.6),
         ),
         const SizedBox(height: 20),
         const Align(alignment: Alignment.centerLeft, child: DemoChip()),

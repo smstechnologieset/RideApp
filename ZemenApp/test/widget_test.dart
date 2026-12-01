@@ -37,6 +37,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     store = DemoStore();
     await store.initialize();
+    await store.reset();
     PackageInfo.setMockInitialValues(
       appName: 'ZemenGo',
       packageName: 'com.zemengo.ride_app',
@@ -196,10 +197,12 @@ void main() {
           durationMinutes: 17,
         ),
       ))!;
+      await tester.runAsync(() async {
+        await store.transition(trip.id, RideStatus.assigned);
+        await store.transition(trip.id, RideStatus.accepted);
+        await store.transition(trip.id, RideStatus.arrived);
+      });
       await show(tester, RideJourneyScreen(tripId: trip.id));
-      await tester.pump(const Duration(seconds: 3));
-      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
-      await tester.pump();
       await capture(tester, 'polished-driver');
       await tester.tap(find.text('Start demo ride'));
       await tester.runAsync(() => Future<void>.delayed(Duration.zero));
@@ -225,6 +228,7 @@ void main() {
 
   phoneTest('history filters completed and cancelled rides', (tester) async {
     await tester.runAsync(() async {
+      expect(store.trips, isEmpty);
       final first = await store.requestRide(
         pickup: demoPlaces[0],
         destination: demoPlaces[1],
@@ -232,7 +236,10 @@ void main() {
         distanceKm: 7.109,
         durationMinutes: 17,
       );
-      await store.transition(first.id, RideStatus.cancelled);
+      expect(first.status, RideStatus.requested);
+      expect(await store.transition(first.id, RideStatus.cancelled), isTrue);
+      expect(store.trips.single.status, RideStatus.cancelled);
+      expect(store.activeTrip, isNull);
       final second = await store.requestRide(
         pickup: demoPlaces[2],
         destination: demoPlaces[3],
@@ -240,10 +247,15 @@ void main() {
         distanceKm: 3.2,
         durationMinutes: 9,
       );
-      await store.transition(second.id, RideStatus.assigned);
-      await store.transition(second.id, RideStatus.inProgress);
-      await store.transition(second.id, RideStatus.completed);
+      expect(second.id, isNot(first.id));
+      expect(await store.transition(second.id, RideStatus.assigned), isTrue);
+      expect(await store.transition(second.id, RideStatus.accepted), isTrue);
+      expect(await store.transition(second.id, RideStatus.arrived), isTrue);
+      expect(await store.transition(second.id, RideStatus.inProgress), isTrue);
+      expect(await store.transition(second.id, RideStatus.completed), isTrue);
     });
+    expect(store.trips.first.status, RideStatus.completed);
+    expect(store.trips.last.status, RideStatus.cancelled);
     await show(tester, const MainShellScreen(initialTab: 1));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Completed'));
@@ -338,15 +350,21 @@ void main() {
       await tester.runAsync(
         () => store.transition(trip.id, RideStatus.assigned),
       );
+      await tester.runAsync(
+        () => store.transition(trip.id, RideStatus.accepted),
+      );
+      await tester.runAsync(
+        () => store.transition(trip.id, RideStatus.arrived),
+      );
       await show(tester, RideJourneyScreen(tripId: trip.id));
       await tester.tap(find.byKey(const Key('ride_back')));
       await tester.pumpAndSettle();
       expect(store.activeTrip!.id, trip.id);
-      expect(store.activeTrip!.status, RideStatus.assigned);
+      expect(store.activeTrip!.status, RideStatus.arrived);
       expect(find.text('Resume your ride'), findsOneWidget);
       await tester.tap(find.text('Resume your ride'));
       await tester.pumpAndSettle();
-      expect(find.text('Your driver is ready'), findsOneWidget);
+      expect(find.text('Your driver has arrived'), findsOneWidget);
       expect(find.text('DEMO 01'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
@@ -441,6 +459,12 @@ void main() {
       await tester.runAsync(
         () => store.transition(trip.id, RideStatus.assigned),
       );
+      await tester.runAsync(
+        () => store.transition(trip.id, RideStatus.accepted),
+      );
+      await tester.runAsync(
+        () => store.transition(trip.id, RideStatus.arrived),
+      );
       await show(tester, RideJourneyScreen(tripId: trip.id));
       await tester.tap(find.text('DEMO 01'));
       await tester.pumpAndSettle();
@@ -459,7 +483,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Keep ride'));
       await tester.pumpAndSettle();
-      expect(store.activeTrip!.status, RideStatus.assigned);
+      expect(store.activeTrip!.status, RideStatus.arrived);
       await tester.tap(find.text('Cancel demo ride'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel ride'));

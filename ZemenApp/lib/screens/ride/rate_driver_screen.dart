@@ -43,7 +43,7 @@ class _RateDriverScreenState extends State<RateDriverScreen> {
   void _submitRating() {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Thank you! Rating submitted with ${_selectedTip > 0 ? "$_selectedTip ETB tip via Telebirr" : "no tip"}.'),
+        content: Text('Thank you! Rating submitted with ${_selectedTip > 0 ? "$_selectedTip ETB tip via Chapa" : "no tip"}.'),
       ),
     );
     Navigator.of(context).pushAndRemoveUntil(
@@ -80,7 +80,7 @@ class _RateDriverScreenState extends State<RateDriverScreen> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withOpacity(0.2),
+                      color: AppColors.primary.withValues(alpha: 0.2),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -161,7 +161,7 @@ class _RateDriverScreenState extends State<RateDriverScreen> {
                         }
                       });
                     },
-                    selectedColor: AppColors.primary.withOpacity(0.12),
+                    selectedColor: AppColors.primary.withValues(alpha: 0.12),
                     checkmarkColor: AppColors.primary,
                     labelStyle: AppTypography.labelMd.copyWith(
                       color: isSelected

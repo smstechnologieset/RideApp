@@ -50,9 +50,9 @@ class SavedTripReceiptScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
-              'Cash · Demonstration receipt',
-              style: TextStyle(fontSize: 13, color: AppColors.outline),
+            Text(
+              '${trip.paymentMethod} · Demonstration receipt',
+              style: const TextStyle(fontSize: 13, color: AppColors.outline),
             ),
             const SizedBox(height: 8),
             Text(
@@ -88,6 +88,7 @@ class SavedTripReceiptScreen extends StatelessWidget {
                   _row('Cancellation fee', '0 ETB'),
                 if (trip.rating != null)
                   _row('Your rating', '${trip.rating}/5'),
+                _row('Payment', '${trip.paymentMethod} · demo'),
               ],
             ),
             const SizedBox(height: 18),

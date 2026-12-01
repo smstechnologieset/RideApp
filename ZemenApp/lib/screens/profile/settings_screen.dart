@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/state/demo_store.dart';
+import '../../core/state/food_store.dart';
 import '../../core/theme/app_colors.dart';
 import '../../widgets/brand_logo.dart';
 import '../../widgets/polished_components.dart';
@@ -31,7 +32,7 @@ class SettingsScreen extends StatelessWidget {
         builder: (dialog) => AlertDialog(
           title: const Text('Reset demo data?'),
           content: const Text(
-            'This removes this phone’s demo profile, trips, saved places, reports and preferences. It starts a fresh presentation.',
+            'This removes this phone’s demo profile, trips, food orders, saved places, reports and preferences. It starts a fresh presentation.',
           ),
           actions: [
             TextButton(
@@ -47,6 +48,7 @@ class SettingsScreen extends StatelessWidget {
       );
       if (confirmed != true) return;
       await store.reset();
+      await FoodStore.instance.reset();
     } else {
       await store.signOut();
     }

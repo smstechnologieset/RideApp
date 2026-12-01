@@ -112,7 +112,7 @@ class DemoChip extends StatelessWidget {
       builder: (dialog) => AlertDialog(
         title: const Text('Presentation mode'),
         content: const Text(
-          'The Android map, place search and directions use live Gebeta Maps. Drivers, ride progress, OTP and cash payment are simulated. No driver is dispatched and no money is collected. Food and package services are previews.',
+          'The Android map, place search and directions use live Gebeta Maps. Drivers, ride progress, OTP, food stages and Cash/Chapa payments are simulated. No driver is dispatched and no money is collected. Package booking is a preview.',
         ),
         actions: [
           TextButton(

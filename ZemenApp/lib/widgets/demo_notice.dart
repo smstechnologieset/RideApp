@@ -4,7 +4,7 @@ import '../core/theme/app_colors.dart';
 class DemoNotice extends StatelessWidget {
   const DemoNotice({
     super.key,
-    this.text = 'Demo ride · Cash · Live Gebeta maps',
+    this.text = 'Demo ride · Cash or Chapa · Live Gebeta maps',
   });
   final String text;
 

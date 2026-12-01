@@ -22,7 +22,7 @@ Copy the APK to the presentation phone and open it. If Android requests it, allo
 - Search handles keyboard input, mixed-script addresses, map selection, stale results and short phone heights. On very short keyboard layouts, the active search takes priority; hiding the keyboard restores the route rows.
 - Supplied logo, launcher icon and approved splash remain intact. The splash reads the installed app version.
 
-Zemen Pro remains a separate driver app. Food and Package remain usable previews. OTP, driver assignment/movement and cash are simulated. No driver, courier, support team or payment service is contacted. No new paid service was added.
+Zemen Pro remains a separate partner app for drivers and restaurants. Food ordering now runs as a local demo with simulated restaurant and courier stages; Package remains a booking preview. OTP, driver assignment/movement and Cash/Chapa payments are simulated. No driver, courier, support team or payment service is contacted. No new paid service was added.
 
 ## Five-to-seven-minute rehearsal
 

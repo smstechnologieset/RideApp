@@ -35,7 +35,7 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
   DemoStore? _store;
   String? _tripId;
   late RidePlace _pickup = widget.pickup, _destination = widget.destination;
-  String _selected = 'standard', _note = '';
+  String _selected = 'standard', _note = '', _payment = 'Cash';
   bool _loading = true, _busy = false;
   GebetaRouteResult? _route;
   Timer? _matching, _progressTimer;
@@ -54,6 +54,7 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
       _loadRoute();
     } else {
       _loading = false;
+      _payment = _trip!.paymentMethod;
       _progress = _trip!.status == RideStatus.completed ? 1 : _trip!.progress;
       _resumeSimulation();
     }
@@ -61,10 +62,20 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
 
   void _resumeSimulation() {
     _matching?.cancel();
-    if (_trip?.status == RideStatus.searching) {
+    if (_trip?.status == RideStatus.requested) {
       _matching = Timer(
         const Duration(seconds: 3),
         () => _transition(RideStatus.assigned),
+      );
+    } else if (_trip?.status == RideStatus.assigned) {
+      _matching = Timer(
+        const Duration(seconds: 2),
+        () => _transition(RideStatus.accepted),
+      );
+    } else if (_trip?.status == RideStatus.accepted) {
+      _matching = Timer(
+        const Duration(seconds: 2),
+        () => _transition(RideStatus.arrived),
       );
     } else if (_trip?.status == RideStatus.inProgress) {
       _animateDriver();
@@ -124,6 +135,7 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
         route: _route?.polylineCoordinates ?? const [],
         liveRoute: _route != null,
         pickupNote: _note,
+        paymentMethod: _payment,
       );
       if (!mounted) return;
       setState(() {
@@ -173,6 +185,9 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
         _progressTimer?.cancel();
         _progress = 1;
       }
+      if (next != RideStatus.completed && next != RideStatus.cancelled) {
+        _resumeSimulation();
+      }
       if (_store!.rideAlerts) {
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -180,6 +195,8 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
             content: Text(switch (next) {
               RideStatus.assigned =>
                 'Demo driver assigned. Your ride is ready to preview.',
+              RideStatus.accepted => 'Demo driver accepted your request.',
+              RideStatus.arrived => 'Your demo driver has arrived.',
               RideStatus.inProgress =>
                 'Demo ride started. Driver movement is simulated.',
               RideStatus.completed => 'You arrived. Your demo trip is saved.',
@@ -281,27 +298,55 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
     if (mounted && note != null) setState(() => _note = note);
   }
 
-  Future<void> _cash() => showPolishedSheet<void>(
-    context,
-    title: 'Payment method',
-    child: const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(Icons.payments_outlined),
-          title: Text('Cash'),
-          subtitle: Text('Selected for this demo'),
-          trailing: Icon(Icons.check_circle_rounded, color: AppColors.primary),
+  Future<void> _paymentSheet() async {
+    final value = await showPolishedSheet<String>(
+      context,
+      title: 'Payment method',
+      child: Builder(
+        builder: (sheet) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final method in const ['Cash', 'Chapa'])
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  method == 'Cash'
+                      ? Icons.payments_outlined
+                      : Icons.account_balance_wallet_outlined,
+                ),
+                title: Text(method),
+                subtitle: Text(
+                  method == 'Cash'
+                      ? 'Pay the driver directly'
+                      : 'Pay digitally with Chapa',
+                ),
+                trailing: _payment == method
+                    ? const Icon(
+                        Icons.check_circle_rounded,
+                        color: AppColors.primary,
+                      )
+                    : null,
+                onTap: () => Navigator.pop(sheet, method),
+              ),
+            const SizedBox(height: 12),
+            const Text(
+              'No payment is collected in this demo. Both options are saved on this phone.',
+              style: TextStyle(color: AppColors.outline, height: 1.5),
+            ),
+          ],
         ),
-        SizedBox(height: 16),
-        Text(
-          'No payment is collected. Digital payments will be connected in a later phase.',
-          style: TextStyle(color: AppColors.outline, height: 1.5),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+    if (value != null && mounted) {
+      final trip = _trip;
+      if (trip != null && trip.active) {
+        final updated = await _store!.updatePaymentMethod(trip.id, value);
+        if (updated && mounted) setState(() => _payment = value);
+      } else {
+        setState(() => _payment = value);
+      }
+    }
+  }
 
   Future<void> _cancel() async {
     final confirmed = await showDialog<bool>(
@@ -356,7 +401,7 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
               '${trip.distanceKm.toStringAsFixed(1)} km · ${trip.durationMinutes} min',
             ),
             _detail('Quoted fare', '${trip.fare} ETB'),
-            _detail('Payment', 'Cash · Demo'),
+            _detail('Payment', '${trip.paymentMethod} · Demo'),
             SettingRow(
               title: 'Copy trip ID',
               subtitle: trip.id,
@@ -449,7 +494,7 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
         ),
         SizedBox(height: 8),
         Text(
-          'Calls and chat will connect through the separate Zemen Pro driver app in a later phase. This ride uses a simulated driver, so no call or message is sent.',
+          'Calls and chat will connect through the separate Zemen Pro partner app in a later phase. This ride uses a simulated driver, so no call or message is sent.',
           style: TextStyle(color: AppColors.outline, height: 1.6),
         ),
       ],
@@ -479,7 +524,7 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
         pickup: trip?.pickup ?? _pickup,
         destination: trip?.destination ?? _destination,
         route: trip?.route ?? _route?.polylineCoordinates ?? const [],
-        showDriver: trip != null && trip.status != RideStatus.searching,
+        showDriver: trip != null && trip.status != RideStatus.requested,
         progress: _progress,
         onBack: _back,
         initialExtent: trip == null
@@ -493,11 +538,14 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
           onPressed:
               _busy ||
                   (trip == null && _loading) ||
-                  trip?.status == RideStatus.searching
+                  (trip != null &&
+                      (trip.status == RideStatus.requested ||
+                          trip.status == RideStatus.assigned ||
+                          trip.status == RideStatus.accepted))
               ? null
               : trip == null
               ? _request
-              : trip.status == RideStatus.assigned
+              : trip.status == RideStatus.arrived
               ? () => _transition(RideStatus.inProgress)
               : trip.status == RideStatus.inProgress
               ? () => _transition(RideStatus.completed)
@@ -510,10 +558,13 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
                       ? 'Getting your route…'
                       : 'Request ${selected.title.replaceFirst('Zemen ', '')} · ${selected.price} ETB'
                 : switch (trip.status) {
-                    RideStatus.searching => 'Finding a demo driver…',
-                    RideStatus.assigned => 'Start demo ride',
+                    RideStatus.requested => 'Finding a demo driver…',
+                    RideStatus.assigned => 'Driver on the way…',
+                    RideStatus.accepted => 'Driver arriving…',
+                    RideStatus.arrived => 'Start demo ride',
                     RideStatus.inProgress => 'Finish demo ride',
-                    _ => 'Done',
+                    RideStatus.completed => 'Book another ride',
+                    RideStatus.cancelled => 'Done',
                   },
           ),
         ),
@@ -674,16 +725,16 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.payments_outlined, size: 22),
-            title: const Text(
-              'Cash',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+            title: Text(
+              _payment,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
             ),
             subtitle: const Text(
-              'Demo payment',
+              'Cash or Chapa · Demo',
               style: TextStyle(fontSize: 11),
             ),
             trailing: const Icon(Icons.chevron_right_rounded, size: 18),
-            onTap: _cash,
+            onTap: _paymentSheet,
           ),
         ),
         const SizedBox(width: 18),
@@ -728,8 +779,10 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
               children: [
                 Text(
                   switch (trip.status) {
-                    RideStatus.searching => 'Finding your driver',
+                    RideStatus.requested => 'Finding your driver',
                     RideStatus.assigned => 'Your driver is ready',
+                    RideStatus.accepted => 'Driver accepted',
+                    RideStatus.arrived => 'Your driver has arrived',
                     RideStatus.inProgress => 'On your way',
                     RideStatus.completed => 'You arrived',
                     RideStatus.cancelled => 'Ride cancelled',
@@ -743,9 +796,12 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
                 const SizedBox(height: 5),
                 Text(
                   switch (trip.status) {
-                    RideStatus.searching => 'Matching a demo driver nearby',
+                    RideStatus.requested => 'Matching a demo driver nearby',
                     RideStatus.assigned =>
                       'Demo arrival · ${trip.option.etaMinutes} min',
+                    RideStatus.accepted =>
+                      'Demo driver is heading to your pickup',
+                    RideStatus.arrived => 'Meet your demo driver at pickup',
                     RideStatus.inProgress =>
                       '~${math.max(1, (trip.durationMinutes * (1 - _progress)).ceil())} min left · Simulated progress',
                     RideStatus.completed => trip.destination.name,
@@ -764,7 +820,7 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
         ],
       ),
       const SizedBox(height: 20),
-      if (trip.status == RideStatus.searching) ...[
+      if (trip.status == RideStatus.requested) ...[
         const LinearProgressIndicator(minHeight: 3),
         const SizedBox(height: 22),
         const Text(
@@ -782,9 +838,9 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Cash · Demo total',
-          style: TextStyle(fontSize: 13, color: AppColors.outline),
+        Text(
+          '${trip.paymentMethod} · Demo total',
+          style: const TextStyle(fontSize: 13, color: AppColors.outline),
         ),
         const SizedBox(height: 16),
         const Text(
@@ -893,12 +949,12 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
       const SizedBox(height: 20),
       const Divider(),
       SettingRow(
-        title: 'Cash',
+        title: trip.paymentMethod,
         subtitle: '${trip.fare} ETB · Quoted demo fare',
         icon: Icons.payments_outlined,
-        onTap: _cash,
+        onTap: trip.active ? _paymentSheet : null,
       ),
-      if (trip.status != RideStatus.searching)
+      if (trip.status != RideStatus.requested)
         SettingRow(
           title: 'Driver & ride details',
           icon: Icons.badge_outlined,
@@ -919,8 +975,10 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
           icon: Icons.home_outlined,
           onTap: _home,
         ),
-      if (trip.status == RideStatus.searching ||
-          trip.status == RideStatus.assigned) ...[
+      if (trip.status == RideStatus.requested ||
+          trip.status == RideStatus.assigned ||
+          trip.status == RideStatus.accepted ||
+          trip.status == RideStatus.arrived) ...[
         const SizedBox(height: 16),
         const Divider(),
         const SizedBox(height: 8),
@@ -933,7 +991,7 @@ class _RideFlowScreenState extends State<RideFlowScreen> {
       ],
       const SizedBox(height: 12),
       const Text(
-        'Live Gebeta map · Simulated driver · No payment collected',
+        'Live Gebeta map · Simulated driver · No real payment collected',
         style: TextStyle(fontSize: 11, color: AppColors.outline, height: 1.5),
       ),
     ];

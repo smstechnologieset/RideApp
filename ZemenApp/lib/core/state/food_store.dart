@@ -59,13 +59,17 @@ class FoodOrder {
   final List<FoodLine> lines;
   final int subtotal, discount, serviceFee, deliveryFee;
   int stage, rating;
-  static const stages = ['Order placed', 'Restaurant accepted', 'Preparing your food', 'Courier on the way', 'Delivered', 'Cancelled'];
+  /// Shared vocabulary with AdminWebsite: Submitted → Accepted → Preparing →
+  /// Ready → Collected → Delivered. Cancelled is tracked separately.
+  static const stages = ['Submitted', 'Accepted', 'Preparing', 'Ready', 'Collected', 'Delivered', 'Cancelled'];
   String get status => stages[stage];
   int get total => subtotal - discount + serviceFee + deliveryFee;
-  bool get active => stage < 4;
+  bool get active => stage < 5;
+  bool get isDelivered => stage == 5;
+  bool get isCancelled => stage == 6;
   String get otp => id.substring(id.length - 4);
   Map<String,dynamic> toJson() => {'id': id,'restaurant': restaurantId,'lines': lines.map((l)=>l.toJson()).toList(),'address':address,'method':method,'subtotal':subtotal,'discount':discount,'service':serviceFee,'delivery':deliveryFee,'date':date,'stage':stage,'rating':rating,'restaurantNote':restaurantNote,'courierNote':courierNote,'phone':phone,'call':callOnArrival};
-  factory FoodOrder.fromJson(Map<String,dynamic> j) => FoodOrder(id:j['id'],restaurantId:j['restaurant'],lines:(j['lines'] as List).map((l)=>FoodLine.fromJson(Map<String,dynamic>.from(l))).toList(),address:j['address'],method:j['method'],subtotal:j['subtotal'],discount:j['discount'],serviceFee:j['service'],deliveryFee:j['delivery'],date:j['date'],stage:j['stage'],rating:j['rating']??0,restaurantNote:j['restaurantNote']??'',courierNote:j['courierNote']??'',phone:j['phone']??'',callOnArrival:j['call']==true);
+  factory FoodOrder.fromJson(Map<String,dynamic> j) => FoodOrder(id:j['id'],restaurantId:j['restaurant'],lines:(j['lines'] as List).map((l)=>FoodLine.fromJson(Map<String,dynamic>.from(l))).toList(),address:j['address'],method:const ['Cash','Chapa'].contains(j['method'])?j['method']:'Cash',subtotal:j['subtotal'],discount:j['discount'],serviceFee:j['service'],deliveryFee:j['delivery'],date:j['date'],stage:j['stage'],rating:j['rating']??0,restaurantNote:j['restaurantNote']??'',courierNote:j['courierNote']??'',phone:j['phone']??'',callOnArrival:j['call']==true);
 }
 class FoodStore extends ChangeNotifier {
   static final instance = FoodStore();
@@ -92,7 +96,7 @@ class FoodStore extends ChangeNotifier {
       restaurantId=j['restaurant'];
       for(final l in j['cart'] as List? ?? []) { cart.add(FoodLine.fromJson(Map<String,dynamic>.from(l))); }
       if (cart.isNotEmpty && !restaurantById(restaurantId!).dishes.map((d)=>d.id).toSet().containsAll(cart.map((l)=>l.dishId))) throw const FormatException('Invalid cart');
-      for(final o in j['orders'] as List? ?? []) { final order=FoodOrder.fromJson(Map<String,dynamic>.from(o)); restaurantById(order.restaurantId); if(order.stage<0||order.stage>5) continue; orders.add(order); }
+      for(final o in j['orders'] as List? ?? []) { final order=FoodOrder.fromJson(Map<String,dynamic>.from(o)); restaurantById(order.restaurantId); if(order.stage<0||order.stage>6) continue; orders.add(order); }
     } catch (_) { cart.clear(); restaurantId=null; storageError='Some saved food data could not be loaded. You can continue with a new cart.'; }
     notifyListeners();
   }
@@ -102,7 +106,7 @@ class FoodStore extends ChangeNotifier {
   int get serviceFee => cart.isEmpty ? 0 : (subtotal * .05).round();
   int get deliveryFee => cart.isEmpty ? 0 : restaurantById(restaurantId!).fee;
   int get total => subtotal-discount+serviceFee+deliveryFee;
-  int get points => orders.where((o)=>o.stage==4).length*20;
+  int get points => orders.where((o)=>o.isDelivered).length*20;
   Future<void> save() async {
     notifyListeners();
     final json=jsonEncode({'address':address,'addressNote':addressNote,'preference':preference,'coupon':coupon,'favorites':favorites.toList(),'favoriteDishes':favoriteDishes.toList(),'restaurant':restaurantId,'cart':cart.map((l)=>l.toJson()).toList(),'orders':orders.map((o)=>o.toJson()).toList()});
@@ -132,7 +136,27 @@ class FoodStore extends ChangeNotifier {
     orders.insert(0,o); cart.clear(); restaurantId=null; coupon=''; await save(); return o;
   }
   Future<void> advance(FoodOrder o) async { if(!o.active) return; o.stage++; await save(); }
-  Future<void> cancel(FoodOrder o) async { if(o.stage>1) throw StateError('Preparation has started. Use demo support for help.'); o.stage=5; await save(); }
-  Future<void> rate(FoodOrder o,int stars) async { if(o.stage!=4||stars<1||stars>5) throw StateError('Rate a delivered order'); o.rating=stars; await save(); }
+  Future<void> cancel(FoodOrder o) async { if(o.stage>1) throw StateError('Preparation has started. Use demo support for help.'); o.stage=6; await save(); }
+  Future<void> rate(FoodOrder o,int stars) async { if(!o.isDelivered||stars<1||stars>5) throw StateError('Rate a delivered order'); o.rating=stars; await save(); }
   Future<void> reorder(FoodOrder o) async { if(cart.isNotEmpty) throw StateError('Clear your current cart before reordering'); restaurantId=o.restaurantId; cart.addAll(o.lines.map((l)=>FoodLine(l.dishId,l.quantity,l.note))); await save(); }
+  /// Clears the local food demo so "Reset demo data" really starts fresh.
+  Future<void> reset() async {
+    cart.clear();
+    orders.clear();
+    favorites.clear();
+    favoriteDishes.clear();
+    restaurantId = null;
+    address = 'Bole Bulbula, Addis Ababa';
+    addressNote = '';
+    preference = 'All food';
+    coupon = '';
+    storageError = null;
+    notifyListeners();
+    try {
+      await _prefs?.remove(storageKey);
+    } catch (_) {
+      storageError = 'Unable to clear saved food demo data on this device.';
+      notifyListeners();
+    }
+  }
 }
