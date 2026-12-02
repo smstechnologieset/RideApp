@@ -5,6 +5,7 @@ import '../../core/state/pro_store.dart';
 import '../../core/theme/pro_colors.dart';
 import '../../main.dart';
 import '../../widgets/pro_ui.dart';
+import '../onboarding/pro_onboarding_screen.dart';
 import 'driver_shell.dart';
 
 class DriverProfileScreen extends StatelessWidget {
@@ -36,7 +37,10 @@ class DriverProfileScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     await store.resetAll();
     if (!context.mounted) return;
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const ProOnboardingScreen()),
+      (_) => false,
+    );
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -45,6 +49,15 @@ class DriverProfileScreen extends StatelessWidget {
           content: Text('Demo data restored.'),
         ),
       );
+  }
+
+  Future<void> _signOut(BuildContext context, ProStore store) async {
+    await store.signOut();
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const RoleChooserScreen()),
+      (_) => false,
+    );
   }
 
   @override
@@ -66,11 +79,13 @@ class DriverProfileScreen extends StatelessWidget {
             child: ProCard(
               child: Row(
                 children: [
-                  ProAvatar(
-                    driver.initials,
-                    size: 56,
-                    color: ProColors.emerald,
-                    background: ProColors.emeraldSoft,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: const ProPhoto(
+                      'assets/images/people/driver.webp',
+                      width: 60,
+                      height: 60,
+                    ),
                   ),
                   const SizedBox(width: 13),
                   Expanded(
@@ -281,9 +296,20 @@ class DriverProfileScreen extends StatelessWidget {
                     context,
                     Icons.swap_horiz_rounded,
                     'Switch workspace',
-                    'Driver or restaurant',
-                    () => Navigator.of(context)
-                        .popUntil((route) => route.isFirst),
+                    'Driver, vehicle type or restaurant',
+                    () => Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const RoleChooserScreen(),
+                      ),
+                      (_) => false,
+                    ),
+                  ),
+                  _actionTile(
+                    context,
+                    Icons.logout_rounded,
+                    'Sign out',
+                    'Replay role & OTP sign-in',
+                    () => _signOut(context, store),
                   ),
                   _actionTile(
                     context,

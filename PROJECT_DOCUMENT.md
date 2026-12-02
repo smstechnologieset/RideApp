@@ -91,7 +91,7 @@ document does not claim that the final physical-device/emulator walkthrough is c
 | Check | Result |
 | --- | --- |
 | `ZemenPro`: `flutter analyze --no-pub` | No issues |
-| `ZemenPro`: `flutter test --no-pub` | 11/11 passed |
+| `ZemenPro`: `flutter test --no-pub` | 14/14 passed |
 | `ZemenApp`: `flutter analyze --no-pub` | No issues |
 | `ZemenApp`: `flutter test --no-pub` | 37/37 passed |
 | `AdminWebsite`: `npm test` | Not rerun here: `node_modules` was missing and `npm install` failed with `ECONNRESET`. The previous handoff records 25/25 domain tests passing. |
@@ -149,7 +149,8 @@ D:\SMS\RideApp\
 │  ├─ lib/core/theme/            Royal-blue + emerald Pro theme
 │  ├─ lib/screens/driver/        Home, offer, job flow, jobs, earnings, profile
 │  ├─ lib/screens/restaurant/    Orders, menu, store, earnings, profile
-│  ├─ lib/screens/onboarding/    Application wizard, uploads, status/review
+│  ├─ lib/screens/onboarding/    Pro splash, 3-slide carousel, phone/OTP/profile setup,
+│  │                             application wizard, uploads, status/review
 │  ├─ lib/widgets/               Pro UI kit, logo, Gebeta map wrapper, artwork
 │  ├─ test/                      Store and widget tests
 │  └─ README.md                  Partner app run/reset/demo script
@@ -394,21 +395,19 @@ Across all entries: **net ETB 1,555**, **commission ETB 275**, **gross ETB 1,830
 The screen filters by the current Monday-to-today week, so visible totals change with the
 weekday on which the seed is created. Do not hardcode 1,555 as the always-visible value.
 
-### Seed timing trap
+### Seed timing note
 
 Seed jobs/orders/ledger dates are relative to `DateTime.now()`:
 
-- driver jobs are 1–4 days old;
+- newest driver jobs (`ZG-24001`, `FOOD-24002`) are 2–5 hours old (today), while `PKG-24003`
+  and `ZG-24004` are 1–2 days old;
 - restaurant orders are minutes to 1 day old;
 - restaurant ledger entries are 2 hours to 2 days old;
 - opening credit is 6 days old.
 
-On a fresh Monday seed, the driver's “today net” and “week net” legitimately start at 0
-until a demo job is completed, because all seeded jobs fall in the previous week. The
-restaurant still shows activity because its newest ledger entries are hours old. Treat
-this as expected presentation behavior, not a data bug. If the owner wants non-zero
-weekly driver totals before any action, change the seed offsets deliberately and update
-the tests/docs.
+Because `ZG-24001` and `FOOD-24002` fall within today, the driver's “today net” (`ETB 207`)
+and “week net” show non-zero presentation activity immediately on startup regardless of the
+weekday, while preserving opening credit (`505`), Chapa payable (`255`) and commission (`98`).
 
 ### Application demo is separate from profiles
 
@@ -427,8 +426,10 @@ main()
   └─ ProStore.instance.init()
        └─ ProScope (InheritedNotifier)
             └─ MaterialApp
-                 └─ SplashScreen (1.5 s)
-                      └─ RoleChooserScreen
+                 └─ ProSplashScreen (2.6 s, radial rings)
+                      ├─ (if not signed in) ProOnboardingScreen (3 slides)
+                      └─ RoleChooserScreen (Driver + Car/Motorbike/Bicycle | Restaurant | New application)
+                           ├─ (if not signed in) ProPhoneLoginScreen -> ProOtpScreen (8429) -> ProProfileSetupScreen
                            ├─ Driver → DriverShell (Home, Jobs, Earnings, Profile)
                            ├─ Restaurant → RestaurantShell (Orders, Menu, Store, Earnings, Profile)
                            └─ New application → ApplicationFlow / ApplicationStatus
@@ -439,9 +440,10 @@ main()
 - Persistence keys are versioned: `zemenpro.driver.v1`, `zemenpro.restaurant.v1`,
   `zemenpro.jobs.v1`, `zemenpro.orders.v1`, `zemenpro.ledger.v1`,
   `zemenpro.restaurantLedger.v1`, `zemenpro.application.v1`, `zemenpro.role.v1`,
-  `zemenpro.seeded.v1`.
+  `zemenpro.signedIn.v1`, `zemenpro.sessionPhone.v1`, `zemenpro.seeded.v1`.
 - `_seedFresh()` is the canonical first-run/reset state. `resetAll()` clears this app's
-  SharedPreferences, reseeds both workspaces and returns to the chooser.
+  SharedPreferences, reseeds both workspaces, sets `signedIn = false` and restarts from
+  `ProOnboardingScreen`. `signOut()` sets `signedIn = false` and returns to `RoleChooserScreen`.
 - `_commit()` notifies listeners then persists. Job and order transitions update the
   state, ledger/credit and job count in one place.
 - The workspace chooser does not auto-resume the last role; it always shows both cards.
@@ -709,9 +711,63 @@ a review checklist item.
   display source.
 - **Do not regress:** Do not reintroduce hardcoded initials in the chooser.
 
+### D-023 — Zemen Pro onboarding, role-first auth, and ZemenApp UI parity
+
+- **Decision:** Align Zemen Pro's splash (`ProSplashScreen`, 2.6 s radial rings), 3-slide
+  onboarding (`ProOnboardingScreen`), role/vehicle chooser (`RoleChooserScreen`), phone
+  login (`ProPhoneLoginScreen`), OTP (`ProOtpScreen`, 8429), profile setup
+  (`ProProfileSetupScreen`), input/card/button theme, and demo notices with `ZemenApp`,
+  while keeping emerald `PRO` branding and role-first Car vs Motorbike/Bicycle selection.
+- **Why:** Customer, Partner, and Admin demos must look and feel like one cohesive product
+  family, and the partner entry flow must show vehicle service differences and profile
+  setup before entering the workspace.
+- **Consequence:** Signed-out sessions walk the full onboarding + role/vehicle + OTP +
+  profile setup flow; signed-in sessions skip to `RoleChooserScreen`; Profile offers
+  explicit `Switch workspace`, `Sign out`, and `Reset demo data`.
+- **Do not regress:** Keep all login/profile steps visible (do not skip `ProProfileSetupScreen`),
+  and preserve Car-only ride access vs Motorbike/Bicycle food+package restriction.
+
 ---
 
 ## 9. Work log (newest first)
+
+### 2026-12-01 — Zemen Pro visual parity, partner onboarding/auth flow, and credit visibility
+
+- **Change:** Replaced Zemen Pro's splash, chooser, theme/inputs/cards, and application upload
+  UI to match `ZemenApp`'s visual polish while retaining the emerald `PRO` identity. Added
+  3-slide `ProOnboardingScreen`, role-first `RoleChooserScreen` with Car/Motorbike/Bicycle
+  vehicle selection, `ProPhoneLoginScreen`, `ProOtpScreen` (`8429` + one-tap `Fill 8429`),
+  and `ProProfileSetupScreen`. Generated missing `bicycle.jpg` and `restaurant_front.jpg`
+  assets and surfaced photography across chooser, driver/restaurant headers, and profiles.
+  Added a Home `Add credit` action, custom Birr top-up input, and before/after working credit
+  breakdown on `ReceiptScreen`. Updated `seedJobs`/`seedLedger` timestamps so today/week
+  driver metrics start non-zero, and fixed Splash pill + offline `GebetaMapWidget` error
+  layout overflows caught at 412dp portrait viewport.
+- **Why:** Prepare `ZemenPro` for the client presentation so it shares `ZemenApp`'s polish,
+  demonstrates Car vs Motorbike/Bicycle service differences upfront, and makes prepaid
+  credit top-ups and per-job deductions immediately visible.
+- **Files:** `ZemenPro/lib/main.dart`, `ZemenPro/lib/core/theme/pro_colors.dart`,
+  `ZemenPro/lib/core/theme/pro_theme.dart`, `ZemenPro/lib/widgets/pro_ui.dart`,
+  `ZemenPro/lib/widgets/gebeta_map_widget.dart`, `ZemenPro/lib/core/models/pro_models.dart`,
+  `ZemenPro/lib/core/state/pro_store.dart`, `ZemenPro/lib/screens/onboarding/pro_splash_screen.dart` (new),
+  `ZemenPro/lib/screens/onboarding/pro_onboarding_screen.dart` (new),
+  `ZemenPro/lib/screens/onboarding/pro_phone_login_screen.dart` (new),
+  `ZemenPro/lib/screens/onboarding/pro_otp_screen.dart` (new),
+  `ZemenPro/lib/screens/onboarding/pro_profile_setup_screen.dart` (new),
+  `ZemenPro/lib/screens/onboarding/application_flow.dart`,
+  `ZemenPro/lib/screens/driver/driver_home.dart`,
+  `ZemenPro/lib/screens/driver/driver_earnings.dart`,
+  `ZemenPro/lib/screens/driver/job_flow_screen.dart`,
+  `ZemenPro/lib/screens/driver/driver_profile.dart`,
+  `ZemenPro/lib/screens/restaurant/restaurant_orders.dart`,
+  `ZemenPro/lib/screens/restaurant/restaurant_profile.dart`,
+  `ZemenPro/assets/images/vehicles/bicycle.jpg` (new),
+  `ZemenPro/assets/images/food/restaurant_front.jpg` (new),
+  `ZemenPro/test/widget_test.dart`, `ZemenPro/test/pro_store_test.dart`,
+  `PROJECT_DOCUMENT.md`, `PROJECT_GUIDE.md`, `ZemenPro/README.md`.
+- **Decisions:** `D-023`
+- **Verification:** `ZemenPro`: `flutter analyze --no-pub` clean, `flutter test --no-pub` 14/14 passed; `ZemenApp`: `flutter analyze --no-pub` clean, `flutter test --no-pub` 37/37 passed.
+- **Follow-up:** Run owner walkthrough in Android Studio emulator before tomorrow's client presentation.
 
 ### 2026-12-01 — Living project document added; final partner polish
 
@@ -788,10 +844,10 @@ a review checklist item.
 
 | Date | App | Command | Result |
 | --- | --- | --- | --- |
-| 2026-12-01 | Zemen Pro | `flutter analyze --no-pub` | No issues |
-| 2026-12-01 | Zemen Pro | `flutter test --no-pub` | 11/11 passed |
-| 2026-12-01 | ZemenApp | `flutter analyze --no-pub` | No issues |
-| 2026-12-01 | ZemenApp | `flutter test --no-pub` | 37/37 passed |
+| 2026-12-01 (latest) | Zemen Pro | `flutter analyze --no-pub` | No issues |
+| 2026-12-01 (latest) | Zemen Pro | `flutter test --no-pub --reporter expanded` | 14/14 passed |
+| 2026-12-01 (latest) | ZemenApp | `flutter analyze --no-pub` | No issues |
+| 2026-12-01 (latest) | ZemenApp | `flutter test --no-pub --reporter expanded` | 37/37 passed |
 | 2026-12-01 | AdminWebsite | `npm test` | Blocked: `tsx`/`node_modules` missing; `npm install` hit `ECONNRESET` |
 | 2026-11-30 | Both Flutter apps | analyze + test | Clean; 11/11 and 37/37 |
 | Earlier | AdminWebsite | `npm test` (previous handoff) | 25/25 domain tests documented |

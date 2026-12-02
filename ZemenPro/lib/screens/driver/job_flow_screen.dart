@@ -86,6 +86,7 @@ class _JobFlowScreenState extends State<JobFlowScreen> {
       if (ok != true) return;
     }
     setState(() => _busy = true);
+    final creditBefore = ProStore.instance.driver.creditBirr;
     final done = await ProStore.instance.completeJob(
       job.id,
       otp: job.otp,
@@ -99,7 +100,12 @@ class _JobFlowScreenState extends State<JobFlowScreen> {
     }
     _movement?.cancel();
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => ReceiptScreen(jobId: job.id)),
+      MaterialPageRoute<void>(
+        builder: (_) => ReceiptScreen(
+          jobId: job.id,
+          creditBefore: creditBefore,
+        ),
+      ),
     );
   }
 
@@ -610,8 +616,9 @@ class _CircleButton extends StatelessWidget {
 }
 
 class ReceiptScreen extends StatelessWidget {
-  const ReceiptScreen({super.key, required this.jobId});
+  const ReceiptScreen({super.key, required this.jobId, this.creditBefore});
   final String jobId;
+  final int? creditBefore;
 
   @override
   Widget build(BuildContext context) {
@@ -621,6 +628,12 @@ class ReceiptScreen extends StatelessWidget {
       return const Scaffold(body: Center(child: Text('Receipt unavailable')));
     }
     final job = matches.first;
+    final currentCredit = store.driver.creditBirr;
+    final previousCredit = creditBefore ??
+        (job.payment == PaymentMethod.cash
+            ? currentCredit + job.commissionBirr
+            : currentCredit);
+    final deducted = previousCredit - currentCredit;
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -729,22 +742,87 @@ class ReceiptScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             ProCard(
-              padding: const EdgeInsets.all(13),
-              child: Row(
+              padding: const EdgeInsets.all(14),
+              color: job.payment == PaymentMethod.cash
+                  ? ProColors.primarySoft
+                  : Colors.white,
+              border: job.payment != PaymentMethod.cash,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
-                    Icons.account_balance_wallet_outlined,
-                    color: ProColors.primary,
-                    size: 19,
-                  ),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Text(
-                      'Prepaid credit is now ${birr(store.driver.creditBirr)}.',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.account_balance_wallet_outlined,
+                        color: ProColors.primary,
+                        size: 20,
                       ),
+                      const SizedBox(width: 9),
+                      const Expanded(
+                        child: Text(
+                          'Working prepaid credit',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      if (deducted > 0)
+                        ProPill(
+                          '-${birr(deducted)} fee',
+                          color: ProColors.danger,
+                          dense: true,
+                        )
+                      else
+                        ProPill(
+                          'Unchanged',
+                          color: ProColors.emerald,
+                          dense: true,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Text(
+                        birr(previousCredit),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: ProColors.muted,
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 8),
+                        child: Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: ProColors.primary,
+                        ),
+                      ),
+                      Text(
+                        birr(currentCredit),
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: currentCredit < 50
+                              ? ProColors.danger
+                              : ProColors.ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    job.payment == PaymentMethod.cash
+                        ? currentCredit < 50
+                            ? 'Credit is now below ETB 50. Top up before going online again.'
+                            : 'Cash fare collected directly; ${birr(job.commissionBirr)} platform fee was deducted from your credit.'
+                        : 'Chapa trip: ${birr(job.commissionBirr)} fee was withheld from payout (${birr(job.netBirr)} added to payable).',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: ProColors.muted,
+                      height: 1.4,
                     ),
                   ),
                 ],

@@ -188,14 +188,44 @@ class _ApplicationFlowScreenState extends State<ApplicationFlowScreen> {
   Widget _detailsStep() => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          ProDemoNotice(
+            text: 'Demo application · Tap Fill demo to prefill sample details.',
+            trailing: TextButton(
+              onPressed: () {
+                setState(() {
+                  if (widget.role == PartnerRole.driver) {
+                    _name.text = 'Dawit Bekele';
+                    _phone.text = '0911456789';
+                    _area.text = 'Bole, Addis Ababa';
+                  } else {
+                    _name.text = 'Abyssinia Kitchen';
+                    _phone.text = '0911887766';
+                    _area.text = 'Kazanchis, Addis Ababa';
+                  }
+                });
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: ProColors.primary,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 34),
+              ),
+              child: const Text(
+                'Fill demo',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
           TextField(
             controller: _name,
             textCapitalization: TextCapitalization.words,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Full name',
+            decoration: InputDecoration(
+              labelText: widget.role == PartnerRole.driver
+                  ? 'Full name'
+                  : 'Restaurant name',
               hintText: 'As shown on your ID',
-              prefixIcon: Icon(Icons.person_outline_rounded),
+              prefixIcon: const Icon(Icons.person_outline_rounded),
             ),
           ),
           const SizedBox(height: 12),
@@ -226,7 +256,7 @@ class _ApplicationFlowScreenState extends State<ApplicationFlowScreen> {
             const SizedBox(height: 20),
             const Text(
               'Vehicle type',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             ...VehicleKind.values.map(
@@ -236,30 +266,29 @@ class _ApplicationFlowScreenState extends State<ApplicationFlowScreen> {
                   onTap: () => setState(() => _app.vehicle = kind),
                   borderRadius: BorderRadius.circular(14),
                   child: Container(
-                    padding: const EdgeInsets.all(13),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: _app.vehicle == kind
                           ? ProColors.primarySoft
-                          : Colors.white,
+                          : ProColors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: _app.vehicle == kind
                             ? ProColors.primary
-                            : ProColors.line,
-                        width: _app.vehicle == kind ? 1.5 : 1,
+                            : Colors.transparent,
+                        width: 1.5,
                       ),
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          kind == VehicleKind.car
-                              ? Icons.directions_car_rounded
-                              : kind == VehicleKind.motorbike
-                                  ? Icons.two_wheeler_rounded
-                                  : Icons.pedal_bike_rounded,
-                          color: _app.vehicle == kind
-                              ? ProColors.primary
-                              : ProColors.muted,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: ProPhoto(
+                            kind.asset,
+                            width: 56,
+                            height: 42,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                         const SizedBox(width: 11),
                         Expanded(
@@ -269,14 +298,14 @@ class _ApplicationFlowScreenState extends State<ApplicationFlowScreen> {
                               Text(
                                 kind.label,
                                 style: const TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 14,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               Text(
                                 kind.hint,
                                 style: const TextStyle(
-                                  fontSize: 10.5,
+                                  fontSize: 11.5,
                                   color: ProColors.muted,
                                 ),
                               ),
@@ -287,7 +316,7 @@ class _ApplicationFlowScreenState extends State<ApplicationFlowScreen> {
                           const Icon(
                             Icons.check_circle_rounded,
                             color: ProColors.primary,
-                            size: 19,
+                            size: 20,
                           ),
                       ],
                     ),
@@ -301,107 +330,147 @@ class _ApplicationFlowScreenState extends State<ApplicationFlowScreen> {
 
   Widget _documentsStep() => Column(
         children: [
-          ProCard(
-            color: ProColors.primarySoft,
-            border: false,
-            child: Row(
-              children: [
-                const Icon(Icons.info_outline_rounded,
-                    color: ProColors.primary, size: 18),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    '${_app.documents.where((d) => d.state == DocumentState.valid).length}'
-                    ' of ${_app.documents.length} uploaded. '
-                    'Images and PDFs up to 5 MB are accepted in the live app.',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      height: 1.45,
-                      color: ProColors.primaryDark,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          ..._app.documents.map(
-            (doc) => Padding(
-              padding: const EdgeInsets.only(bottom: 9),
-              child: ProCard(
-                padding: const EdgeInsets.all(13),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: doc.state == DocumentState.valid
-                            ? ProColors.emeraldSoft
-                            : ProColors.canvas,
-                        borderRadius: BorderRadius.circular(11),
-                      ),
-                      child: Icon(
-                        doc.state == DocumentState.valid
-                            ? Icons.check_rounded
-                            : Icons.upload_file_rounded,
-                        size: 19,
-                        color: doc.state == DocumentState.valid
-                            ? ProColors.emerald
-                            : ProColors.muted,
-                      ),
-                    ),
-                    const SizedBox(width: 11),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            doc.name,
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            doc.state == DocumentState.valid
-                                ? 'Uploaded · expires in 12 months'
-                                : 'Not uploaded',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: doc.state == DocumentState.valid
-                                  ? ProColors.emerald
-                                  : ProColors.muted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: () {
-                        setState(() {
-                          doc.state = DocumentState.valid;
-                          doc.expires = '12 months';
-                        });
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: ProColors.primary,
-                        minimumSize: const Size(0, 32),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                      ),
-                      child: Text(
-                        doc.state == DocumentState.valid ? 'Replace' : 'Upload',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+          ProDemoNotice(
+            text:
+                '${_app.documents.where((d) => d.state == DocumentState.valid).length}'
+                ' of ${_app.documents.length} uploaded · Simulated PDF/image upload.',
+            trailing: TextButton(
+              onPressed: () {
+                setState(() {
+                  for (final doc in _app.documents) {
+                    doc.state = DocumentState.valid;
+                    doc.expires = '12 months';
+                  }
+                });
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: ProColors.primary,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 34),
+              ),
+              child: const Text(
+                'Upload all',
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
+          ),
+          const SizedBox(height: 14),
+          ..._app.documents.map(
+            (doc) {
+              final uploaded = doc.state == DocumentState.valid;
+              final sampleFile =
+                  '${doc.name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_')}.pdf';
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ProCard(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: uploaded
+                              ? ProColors.emeraldSoft
+                              : ProColors.surfaceContainerLow,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          uploaded
+                              ? Icons.check_circle_rounded
+                              : Icons.description_outlined,
+                          size: 20,
+                          color:
+                              uploaded ? ProColors.emerald : ProColors.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              doc.name,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              uploaded
+                                  ? '$sampleFile · valid 12 months'
+                                  : 'Required · PDF or photo',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: uploaded
+                                    ? ProColors.emerald
+                                    : ProColors.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      uploaded
+                          ? OutlinedButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  doc.state = DocumentState.valid;
+                                  doc.expires = '12 months';
+                                });
+                              },
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size(0, 38),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                side: const BorderSide(
+                                  color: ProColors.emerald,
+                                ),
+                                foregroundColor: ProColors.emerald,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              icon: const Icon(Icons.refresh_rounded, size: 15),
+                              label: const Text('Replace'),
+                            )
+                          : FilledButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  doc.state = DocumentState.valid;
+                                  doc.expires = '12 months';
+                                });
+                              },
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size(0, 38),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                textStyle: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.cloud_upload_outlined,
+                                size: 15,
+                              ),
+                              label: const Text('Upload'),
+                            ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         ],
       );

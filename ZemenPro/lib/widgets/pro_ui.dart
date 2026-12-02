@@ -4,6 +4,116 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../core/models/pro_models.dart';
 import '../core/theme/pro_colors.dart';
 
+class ProBrandLogo extends StatelessWidget {
+  const ProBrandLogo({super.key, this.size = 48});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(size * .25),
+        child: Image.asset(
+          'assets/branding/zemengo_logo.png',
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          semanticLabel: 'ZemenGo logo',
+          errorBuilder: (_, __, ___) => Container(
+            width: size,
+            height: size,
+            color: ProColors.primary,
+            alignment: Alignment.center,
+            child: Text(
+              'Z',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: size * .52,
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+class ProDemoNotice extends StatelessWidget {
+  const ProDemoNotice({super.key, required this.text, this.trailing});
+  final String text;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: ProColors.primarySoft,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.info_outline_rounded,
+              size: 17,
+              color: ProColors.primary,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Text(
+                text,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: ProColors.onPrimaryFixed,
+                  height: 1.4,
+                ),
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              trailing!,
+            ],
+          ],
+        ),
+      );
+}
+
+class ProPhoto extends StatelessWidget {
+  const ProPhoto(
+    this.asset, {
+    super.key,
+    this.width,
+    this.height,
+    this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
+    this.cacheWidth = 960,
+  });
+  final String asset;
+  final double? width;
+  final double? height;
+  final BoxFit fit;
+  final Alignment alignment;
+  final int cacheWidth;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        asset,
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        cacheWidth: cacheWidth,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, __, ___) => Container(
+          width: width,
+          height: height,
+          color: ProColors.primarySoft,
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.image_outlined,
+            color: ProColors.primary,
+          ),
+        ),
+      );
+}
+
 class ProLogo extends StatelessWidget {
   const ProLogo({super.key, this.height = 34, this.light = false});
   final double height;
@@ -98,13 +208,13 @@ class ProCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: color,
-        borderRadius: BorderRadius.circular(18),
-        border: border ? Border.all(color: ProColors.line) : null,
+        borderRadius: BorderRadius.circular(16),
+        border: border ? Border.all(color: const Color(0x0F000000)) : null,
         boxShadow: const [
           BoxShadow(
-            color: Color(0x08000000),
-            blurRadius: 18,
-            offset: Offset(0, 6),
+            color: Color(0x06000000),
+            blurRadius: 14,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -115,7 +225,7 @@ class ProCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         child: card,
       ),
     );

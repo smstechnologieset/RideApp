@@ -5,6 +5,7 @@ import '../../core/state/pro_store.dart';
 import '../../core/theme/pro_colors.dart';
 import '../../main.dart';
 import '../../widgets/pro_ui.dart';
+import '../onboarding/pro_onboarding_screen.dart';
 import 'restaurant_shell.dart';
 
 class RestaurantProfileScreen extends StatelessWidget {
@@ -36,7 +37,10 @@ class RestaurantProfileScreen extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     await store.resetAll();
     if (!context.mounted) return;
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const ProOnboardingScreen()),
+      (_) => false,
+    );
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -45,6 +49,15 @@ class RestaurantProfileScreen extends StatelessWidget {
           content: Text('Demo data restored.'),
         ),
       );
+  }
+
+  Future<void> _signOut(BuildContext context, ProStore store) async {
+    await store.signOut();
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const RoleChooserScreen()),
+      (_) => false,
+    );
   }
 
   @override
@@ -66,18 +79,12 @@ class RestaurantProfileScreen extends StatelessWidget {
             child: ProCard(
               child: Row(
                 children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: ProColors.primarySoft,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.restaurant_rounded,
-                      color: ProColors.primary,
-                      size: 27,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: const ProPhoto(
+                      'assets/images/food/restaurant_front.jpg',
+                      width: 60,
+                      height: 60,
                     ),
                   ),
                   const SizedBox(width: 13),
@@ -213,8 +220,19 @@ class RestaurantProfileScreen extends StatelessWidget {
                     Icons.swap_horiz_rounded,
                     'Switch workspace',
                     'Driver or restaurant',
-                    () => Navigator.of(context)
-                        .popUntil((route) => route.isFirst),
+                    () => Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const RoleChooserScreen(),
+                      ),
+                      (_) => false,
+                    ),
+                  ),
+                  _actionTile(
+                    context,
+                    Icons.logout_rounded,
+                    'Sign out',
+                    'Replay role & OTP sign-in',
+                    () => _signOut(context, store),
                   ),
                   _actionTile(
                     context,

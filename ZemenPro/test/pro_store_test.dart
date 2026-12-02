@@ -227,4 +227,33 @@ void main() {
     await store.submitApplication();
     expect(store.application?.status, PartnerStatus.draft);
   });
+
+  test('seeded driver has today activity and vehicle switching enforces services', () async {
+    final store = ProStore.instance;
+    expect(store.todayNetBirr, greaterThan(0));
+    expect(store.weekNetBirr, greaterThan(0));
+
+    await store.selectDriverVehicle(VehicleKind.bicycle);
+    expect(store.driver.vehicle, VehicleKind.bicycle);
+    expect(store.driver.services, {JobKind.food, JobKind.package});
+
+    await store.selectDriverVehicle(VehicleKind.car);
+    expect(store.driver.services, {JobKind.ride, JobKind.food, JobKind.package});
+  });
+
+  test('completeLogin and signOut persist session without erasing profiles', () async {
+    final store = ProStore.instance;
+    await store.completeLogin(
+      role: PartnerRole.restaurant,
+      phone: '+251911234567',
+      profileName: 'Kategna Restaurant',
+      detailLine: 'Dawit Tadesse',
+    );
+    expect(store.signedIn, isTrue);
+    expect(store.lastRole, PartnerRole.restaurant);
+
+    await store.signOut();
+    expect(store.signedIn, isFalse);
+    expect(store.restaurant.name, 'Kategna Restaurant');
+  });
 }

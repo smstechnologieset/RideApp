@@ -170,15 +170,18 @@ driver or restaurant workspace.
 
 ### 7.3 Driver ride slice (Zemen Pro)
 
-1. Splash -> choose **Driver**.
-2. Home shows the Gebeta map, online toggle, prepaid credit, commission payable, today's
-   earnings and service chips allowed for the vehicle.
-3. **Simulate incoming request** creates a ride offer (car only) with a countdown.
-4. Offer -> accept -> **Arrived at pickup** -> **Start the ride** -> **Complete ride**.
-5. Cash completion asks the driver to confirm cash collected; food and package completion
+1. Splash (`2.6 s`) -> 3-slide Onboarding Carousel -> choose **Driver** and vehicle type
+   (**Car**, **Motorbike**, or **Bicycle**).
+2. Phone Login (`+251`) -> OTP Verification (`8429`) -> Partner Profile confirmation ->
+   Driver workspace.
+3. Home shows the driver portrait & vehicle, Gebeta map, online toggle, prepaid credit with
+   **Add credit**, commission payable, today's net earnings and allowed service chips.
+4. **Simulate incoming request** creates a ride offer (car only) with a countdown.
+5. Offer -> accept -> **Arrived at pickup** -> **Start the ride** -> **Complete ride**.
+6. Cash completion asks the driver to confirm cash collected; food and package completion
    asks for the 4-digit code.
-6. Completion writes a ledger entry, updates credit, today's total and trip count, and
-   opens a receipt. The job appears in the Jobs tab.
+7. Completion writes a ledger entry, updates credit (showing before -> after on the
+   receipt), today's total and trip count. The job appears in the Jobs tab.
 
 ### 7.4 Driver food and package slice (Zemen Pro)
 
@@ -226,12 +229,13 @@ driver or restaurant workspace.
 
 ### Zemen Pro
 
-- Splash -> Workspace chooser (Driver / Restaurant).
-- Driver tabs: Home, Jobs, Earnings, Profile.
-- Driver stack: offer -> job flow -> receipt; earnings -> top up; profile -> documents.
-- Restaurant tabs: Orders, Menu, Store, Earnings, Profile.
+- Splash -> 3-slide Onboarding (first run) -> Role & Vehicle Chooser (Driver + Car/Motorbike/Bicycle | Restaurant) -> Phone Login -> OTP (`8429`) -> Profile Setup -> Workspace.
+- Signed-in launches skip Onboarding/Login and open the Role & Vehicle Chooser.
+- Driver tabs: Home, Jobs, Earnings, Profile (`Switch workspace`, `Sign out`, `Reset demo data`).
+- Driver stack: offer -> job flow -> receipt (with prepaid credit before/after); earnings / home -> top up; profile -> documents.
+- Restaurant tabs: Orders, Menu, Store, Earnings, Profile (`Switch workspace`, `Sign out`, `Reset demo data`).
 - Restaurant stack: order detail -> stage actions; menu editor; store settings.
-- Shared: application flow and application status.
+- Shared: application flow (with one-tap demo fill/upload) and application status.
 
 ### AdminWebsite
 

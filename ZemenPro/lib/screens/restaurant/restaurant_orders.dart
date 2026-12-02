@@ -52,9 +52,45 @@ class _RestaurantOrdersScreenState extends State<RestaurantOrdersScreen> {
         padding: const EdgeInsets.only(bottom: 28),
         children: [
           const RestaurantHeader(),
-          ProPageHeader(
-            title: store.restaurant.name.replaceAll(' Restaurant', ''),
-            subtitle: '${store.restaurant.area} · ${store.restaurant.rating} ★',
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: const ProPhoto(
+                    'assets/images/food/restaurant_front.jpg',
+                    width: 62,
+                    height: 62,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        store.restaurant.name.replaceAll(' Restaurant', ''),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -.6,
+                          color: ProColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${store.restaurant.area} · ${store.restaurant.rating} ★',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: ProColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

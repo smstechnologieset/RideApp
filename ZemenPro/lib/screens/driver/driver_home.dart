@@ -6,6 +6,7 @@ import '../../core/theme/pro_colors.dart';
 import '../../main.dart';
 import '../../widgets/gebeta_map_widget.dart';
 import '../../widgets/pro_ui.dart';
+import 'driver_earnings.dart';
 import 'driver_shell.dart';
 import 'job_flow_screen.dart';
 import 'offer_screen.dart';
@@ -49,33 +50,56 @@ class DriverHomeScreen extends StatelessWidget {
           const DriverHeader(),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Text(
-                  _greeting(),
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: ProColors.muted,
-                    fontWeight: FontWeight.w600,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: const ProPhoto(
+                    'assets/images/people/driver.webp',
+                    width: 56,
+                    height: 56,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  driver.name.split(' ').first,
-                  style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -.9,
-                    height: 1.1,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _greeting(),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: ProColors.muted,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        driver.name.split(' ').first,
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -.8,
+                          height: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${driver.vehicle.label} · ${driver.plate} · ${driver.rating} ★',
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: ProColors.muted,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  '${driver.vehicle.label} · ${driver.plate} · ${driver.rating} ★',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: ProColors.muted,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: ProPhoto(
+                    driver.vehicle.asset,
+                    width: 62,
+                    height: 46,
                   ),
                 ),
               ],
@@ -89,36 +113,79 @@ class DriverHomeScreen extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: ProCard(
-              child: Row(
+              child: Column(
                 children: [
-                  Expanded(
-                    child: ProStat(
-                      label: 'Prepaid credit',
-                      value: birr(driver.creditBirr),
-                      icon: Icons.bolt_rounded,
-                      color: driver.creditBirr < 50
-                          ? ProColors.danger
-                          : ProColors.ink,
-                      hint: '${driver.commissionPercent}% commission',
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ProStat(
+                          label: 'Prepaid credit',
+                          value: birr(driver.creditBirr),
+                          icon: Icons.bolt_rounded,
+                          color: driver.creditBirr < 50
+                              ? ProColors.danger
+                              : ProColors.ink,
+                          hint: '${driver.commissionPercent}% fee per job',
+                        ),
+                      ),
+                      const _Divider(),
+                      Expanded(
+                        child: ProStat(
+                          label: 'Payable',
+                          value: birr(store.payableBirr),
+                          icon: Icons.account_balance_outlined,
+                          color: ProColors.emerald,
+                          hint: 'Chapa earnings',
+                        ),
+                      ),
+                      const _Divider(),
+                      Expanded(
+                        child: ProStat(
+                          label: 'Today net',
+                          value: birr(store.todayNetBirr),
+                          icon: Icons.trending_up_rounded,
+                        ),
+                      ),
+                    ],
                   ),
-                  const _Divider(),
-                  Expanded(
-                    child: ProStat(
-                      label: 'Payable',
-                      value: birr(store.payableBirr),
-                      icon: Icons.account_balance_outlined,
-                      color: ProColors.emerald,
-                      hint: 'Chapa earnings',
-                    ),
-                  ),
-                  const _Divider(),
-                  Expanded(
-                    child: ProStat(
-                      label: 'Today net',
-                      value: birr(store.todayNetBirr),
-                      icon: Icons.trending_up_rounded,
-                    ),
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          driver.creditBirr < 50
+                              ? 'Credit below ETB 50 — top up to go online.'
+                              : 'Working credit covers 15% cash job fees.',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: driver.creditBirr < 50
+                                ? ProColors.danger
+                                : ProColors.muted,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      OutlinedButton.icon(
+                        onPressed: () => showDriverTopUpSheet(context, store),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 36),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        icon: const Icon(Icons.add_circle_outline_rounded,
+                            size: 16),
+                        label: const Text('Add credit'),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -7,47 +7,85 @@ import '../../main.dart';
 import '../../widgets/pro_ui.dart';
 import 'driver_shell.dart';
 
+Future<void> showDriverTopUpSheet(BuildContext context, ProStore store) async {
+  final customController = TextEditingController();
+  await showProSheet<void>(
+    context,
+    title: 'Top up prepaid credit',
+    child: StatefulBuilder(
+      builder: (context, setSheet) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const ProDemoNotice(
+            text:
+                'Commission (15%) is deducted from your prepaid credit on cash jobs. Demo Chapa top-ups are instant and do not charge money.',
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final amount in [100, 250, 500, 1000])
+                SizedBox(
+                  width: 150,
+                  child: OutlinedButton(
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      await store.topUp(amount);
+                      if (!context.mounted) return;
+                      Navigator.pop(context);
+                      proSnackWith(
+                        messenger,
+                        '${birr(amount)} added to prepaid credit',
+                      );
+                    },
+                    child: Text('+ ${birr(amount)}'),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: customController,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: 'Custom amount (ETB)',
+              hintText: 'e.g. 350',
+              prefixText: 'ETB  ',
+            ),
+            onChanged: (_) => setSheet(() {}),
+          ),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: () async {
+              final value = int.tryParse(customController.text.trim()) ?? 0;
+              if (value <= 0) {
+                proSnack(context, 'Enter a valid Birr amount.', error: true);
+                return;
+              }
+              final messenger = ScaffoldMessenger.of(context);
+              await store.topUp(value);
+              if (!context.mounted) return;
+              Navigator.pop(context);
+              proSnackWith(
+                messenger,
+                '${birr(value)} added to prepaid credit',
+              );
+            },
+            child: const Text('Add custom credit'),
+          ),
+        ],
+      ),
+    ),
+  );
+  customController.dispose();
+}
+
 class DriverEarningsScreen extends StatelessWidget {
   const DriverEarningsScreen({super.key});
 
-  Future<void> _topUp(BuildContext context, ProStore store) async {
-    await showProSheet<void>(
-      context,
-      title: 'Top up prepaid credit',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text(
-            'Commission is deducted from your prepaid credit after each cash '
-            'job. This demo simulates a Chapa top-up and does not charge money.',
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.5,
-              color: ProColors.muted,
-            ),
-          ),
-          const SizedBox(height: 16),
-          for (final amount in [100, 250, 500, 1000])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: OutlinedButton(
-                onPressed: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  await store.topUp(amount);
-                  if (!context.mounted) return;
-                  Navigator.pop(context);
-                  proSnackWith(
-                    messenger,
-                    '${birr(amount)} added to prepaid credit',
-                  );
-                },
-                child: Text('Add ${birr(amount)}'),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Future<void> _topUp(BuildContext context, ProStore store) =>
+      showDriverTopUpSheet(context, store);
 
   @override
   Widget build(BuildContext context) {

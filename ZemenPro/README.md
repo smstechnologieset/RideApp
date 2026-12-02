@@ -74,13 +74,17 @@ workspace chooser.
 
 ## Demo script (short)
 
-1. Splash -> choose **Driver**.
-2. Show map, credit, commission, today's total and service chips.
-3. **Simulate incoming request** -> accept -> arrived -> start -> complete (cash).
-4. Show the receipt, then Jobs and Earnings/ledger.
-5. Back to the chooser -> **Restaurant**.
-6. Open Orders -> accept -> preparing -> ready -> demo courier to collected and delivered.
-7. Show Menu, Store hours and the Earnings statement.
-8. Optional: open **New application** and walk through documents and application status.
-   Use the demo review controls to move Submitted -> Second review, then approve, request
-   corrections or reject; corrections reopen the wizard for **update and resubmit**.
+1. Splash -> 3-slide Onboarding -> choose **Driver** and pick **Car** (all 3 services) or
+   **Motorbike** / **Bicycle** (Food & Packages only).
+2. Complete **Phone Login** (`+251`), **OTP** (`8429` or tap **Fill 8429**), and **Partner
+   Profile** confirmation -> Driver workspace.
+3. Show map, prepaid credit (**Add credit**), commission payable, today's net and service chips.
+4. **Simulate incoming request** -> accept -> arrived -> start -> complete (cash).
+5. Show the receipt (including working prepaid credit before -> after), then Jobs and Earnings/ledger.
+6. Profile -> **Switch workspace** -> **Restaurant**.
+7. Open Orders -> accept -> preparing -> ready -> demo courier to collected and delivered.
+8. Show Menu, Store hours and the Earnings statement.
+9. Optional: open **New driver/restaurant application** and use **Fill demo** + **Upload all**
+   (or individual upload buttons), then demo review controls (Submitted -> Second review ->
+   Approve / Request corrections / Reject). Use **Profile -> Sign out** to replay login, or
+   **Profile -> Reset demo data** to reset everything back to Onboarding.

@@ -482,10 +482,9 @@ class _GebetaMapWidgetState extends State<GebetaMapWidget> {
         if (_error != null)
           ColoredBox(
             color: ProColors.canvas,
-            child: Align(
-              alignment: const Alignment(0, -.6),
-              child: Padding(
-                padding: const EdgeInsets.all(26),
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(14),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -493,15 +492,15 @@ class _GebetaMapWidgetState extends State<GebetaMapWidget> {
                       Icons.wifi_off_rounded,
                       color: ProColors.muted,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 6),
                     Text(
                       _error!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: 12.5),
                     ),
                     TextButton.icon(
                       onPressed: _prepare,
-                      icon: const Icon(Icons.refresh),
+                      icon: const Icon(Icons.refresh, size: 18),
                       label: const Text('Retry map'),
                     ),
                   ],

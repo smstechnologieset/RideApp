@@ -23,7 +23,10 @@ class ProStore extends ChangeNotifier {
   static const _kRestLedger = 'zemenpro.restaurantLedger.v1';
   static const _kApplication = 'zemenpro.application.v1';
   static const _kRole = 'zemenpro.role.v1';
+  static const _kSignedIn = 'zemenpro.signedIn.v1';
+  static const _kSessionPhone = 'zemenpro.sessionPhone.v1';
   static const _kSeeded = 'zemenpro.seeded.v1';
+  static const demoOtp = '8429';
 
   DriverProfile driver = seedDriver();
   RestaurantProfile restaurant = seedRestaurant();
@@ -33,6 +36,8 @@ class ProStore extends ChangeNotifier {
   List<LedgerEntry> restaurantLedger = [];
   PartnerApplication? application;
   PartnerRole? lastRole;
+  bool signedIn = false;
+  String sessionPhone = '+251911234567';
   bool ready = false;
 
   int _seq = 0;
@@ -63,6 +68,8 @@ class ProStore extends ChangeNotifier {
         for (final role in PartnerRole.values) {
           if (role.name == savedRole) lastRole = role;
         }
+        signedIn = prefs.getBool(_kSignedIn) == true;
+        sessionPhone = prefs.getString(_kSessionPhone) ?? '+251911234567';
       } catch (_) {
         _seedFresh();
       }
@@ -95,6 +102,8 @@ class ProStore extends ChangeNotifier {
     restaurantLedger = seedRestaurantLedger();
     application = null;
     lastRole = null;
+    signedIn = false;
+    sessionPhone = '+251911234567';
     _seq = 0;
     _offerSeq = 0;
   }
@@ -102,6 +111,8 @@ class ProStore extends ChangeNotifier {
   Future<void> _save() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kSeeded, true);
+    await prefs.setBool(_kSignedIn, signedIn);
+    await prefs.setString(_kSessionPhone, sessionPhone);
     await prefs.setString(_kDriver, jsonEncode(driver.toJson()));
     await prefs.setString(_kRestaurant, jsonEncode(restaurant.toJson()));
     await prefs.setString(
@@ -140,6 +151,64 @@ class ProStore extends ChangeNotifier {
   void setRole(PartnerRole role) {
     lastRole = role;
     _save();
+  }
+
+  static String? normalizePhone(String input) {
+    var digits = input.replaceAll(RegExp(r'\D'), '');
+    if (digits.startsWith('251')) digits = digits.substring(3);
+    if (digits.startsWith('0')) digits = digits.substring(1);
+    return RegExp(r'^[79]\d{8}$').hasMatch(digits) ? '+251$digits' : null;
+  }
+
+  Future<void> selectDriverVehicle(VehicleKind kind) async {
+    driver.vehicle = kind;
+    driver.services = {...kind.services};
+    switch (kind) {
+      case VehicleKind.car:
+        driver.model = 'Toyota Vitz 2018';
+        driver.colour = 'Silver';
+        driver.plate = 'AA 42009';
+      case VehicleKind.motorbike:
+        driver.model = 'TVS Apache 160';
+        driver.colour = 'Red';
+        driver.plate = 'AA 18422';
+      case VehicleKind.bicycle:
+        driver.model = 'Trek FX Delivery';
+        driver.colour = 'Emerald';
+        driver.plate = 'Courier Bike';
+    }
+    await _commit();
+  }
+
+  Future<void> completeLogin({
+    required PartnerRole role,
+    required String phone,
+    required String profileName,
+    String? detailLine,
+  }) async {
+    lastRole = role;
+    sessionPhone = phone;
+    signedIn = true;
+    final trimmed = profileName.trim();
+    if (role == PartnerRole.driver) {
+      if (trimmed.isNotEmpty) driver.name = trimmed;
+      driver.phone = phone;
+      if (detailLine != null && detailLine.trim().isNotEmpty) {
+        driver.model = detailLine.trim();
+      }
+    } else {
+      if (trimmed.isNotEmpty) restaurant.name = trimmed;
+      restaurant.phone = phone;
+      if (detailLine != null && detailLine.trim().isNotEmpty) {
+        restaurant.owner = detailLine.trim();
+      }
+    }
+    await _commit();
+  }
+
+  Future<void> signOut() async {
+    signedIn = false;
+    await _commit();
   }
 
   // ---------------------------------------------------------------- driver
