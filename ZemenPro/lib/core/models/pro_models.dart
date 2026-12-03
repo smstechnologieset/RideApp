@@ -433,11 +433,11 @@ class Job {
   final String otp;
   final List<String> items;
   final String restaurantName;
-  final double distanceKm;
-  final int minutes;
+  double distanceKm;
+  int minutes;
   DateTime? completedAt;
   bool cashCollected;
-  final List<List<double>> route;
+  List<List<double>> route;
   double progress;
 
   int get netBirr => math.max(0, fareBirr - commissionBirr);

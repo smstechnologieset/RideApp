@@ -21,11 +21,15 @@ class JobFlowScreen extends StatefulWidget {
 class _JobFlowScreenState extends State<JobFlowScreen> {
   Timer? _movement;
   bool _busy = false;
+  int _recenter = 0;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _syncMovement());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncMovement();
+      ProStore.instance.refreshJobRoute(widget.jobId);
+    });
   }
 
   @override
@@ -296,8 +300,9 @@ class _JobFlowScreenState extends State<JobFlowScreen> {
               destLon: job.destination.longitude,
               routeCoordinates: job.route,
               driverProgress: job.progress,
-              bottomPadding: 0,
-              quietMap: false,
+              bottomPadding: job.status == JobStatus.inProgress ? 295 : 260,
+              recenterToken: _recenter,
+              quietMap: true,
             ),
           ),
           SafeArea(
@@ -344,12 +349,17 @@ class _JobFlowScreenState extends State<JobFlowScreen> {
               ),
             ),
           ),
-          if (job.status == JobStatus.inProgress)
-            Positioned(
-              right: 16,
-              bottom: 330,
-              child: Column(
-                children: [
+          Positioned(
+            right: 16,
+            bottom: job.status == JobStatus.inProgress ? 330 : 290,
+            child: Column(
+              children: [
+                _CircleButton(
+                  icon: Icons.my_location_rounded,
+                  onTap: () => setState(() => _recenter++),
+                ),
+                if (job.status == JobStatus.inProgress) ...[
+                  const SizedBox(height: 10),
                   _CircleButton(
                     icon: Icons.fast_forward_rounded,
                     onTap: () => store.setProgress(
@@ -377,8 +387,9 @@ class _JobFlowScreenState extends State<JobFlowScreen> {
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
+          ),
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(

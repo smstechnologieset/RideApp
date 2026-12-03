@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -5,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/pro_models.dart';
+import '../services/gebeta_maps_service.dart';
 
 /// Local, single-device demo state for Zemen Pro.
 ///
@@ -317,7 +319,31 @@ class ProStore extends ChangeNotifier {
     );
     jobs = [job, ...jobs];
     _commit();
+    unawaited(refreshJobRoute(job.id));
     return job;
+  }
+
+  /// Fetches real Addis Ababa road geometry from Gebeta Directions for a job.
+  Future<void> refreshJobRoute(String jobId) async {
+    final index = jobs.indexWhere((j) => j.id == jobId);
+    if (index < 0) return;
+    final job = jobs[index];
+    if (job.route.length > 1) return;
+    final result = await GebetaMapsService.getDirections(
+      originLat: job.pickup.latitude,
+      originLon: job.pickup.longitude,
+      destLat: job.destination.latitude,
+      destLon: job.destination.longitude,
+    );
+    if (result == null || result.polylineCoordinates.length < 2) return;
+    job.route = result.polylineCoordinates;
+    if (result.distanceKm > 0) {
+      job.distanceKm = double.parse(result.distanceKm.toStringAsFixed(1));
+    }
+    if (result.durationMinutes > 0) {
+      job.minutes = math.max(3, result.durationMinutes);
+    }
+    await _commit();
   }
 
   (String, String, PlacePoint, PlacePoint) _jobBlueprint(int n) {

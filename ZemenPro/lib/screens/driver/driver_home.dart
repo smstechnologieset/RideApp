@@ -205,12 +205,18 @@ class DriverHomeScreen extends StatelessWidget {
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: ProSectionTitle(
+              active != null ? 'Active route map' : 'Live Addis Ababa map',
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(18),
               child: GebetaMapWidget(
-                height: 168,
+                height: 220,
                 showRoute: active != null,
-                showDriverPin: active != null,
+                showDriverPin: true,
                 pickupLabel: active?.pickup.name ?? 'Your area',
                 destinationLabel: active?.destination.name ?? 'Addis Ababa',
                 pickupLat: active?.pickup.latitude ?? 9.0108,
@@ -220,6 +226,7 @@ class DriverHomeScreen extends StatelessWidget {
                 routeCoordinates: active?.route ?? const [],
                 driverProgress: active?.progress ?? 0,
                 bottomPadding: 0,
+                quietMap: true,
               ),
             ),
           ),

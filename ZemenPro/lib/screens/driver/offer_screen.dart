@@ -27,6 +27,7 @@ class _OfferScreenState extends State<OfferScreen> {
   @override
   void initState() {
     super.initState();
+    ProStore.instance.refreshJobRoute(widget.jobId);
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       setState(() => _seconds--);
@@ -189,7 +190,7 @@ class _OfferScreenState extends State<OfferScreen> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(18),
                     child: GebetaMapWidget(
-                      height: 190,
+                      height: 205,
                       showRoute: true,
                       showDriverPin: true,
                       pickupLabel: job.pickup.name,
@@ -201,6 +202,7 @@ class _OfferScreenState extends State<OfferScreen> {
                       routeCoordinates: job.route,
                       driverProgress: 0,
                       bottomPadding: 0,
+                      quietMap: true,
                     ),
                   ),
                   const SizedBox(height: 14),

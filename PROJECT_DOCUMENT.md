@@ -6,7 +6,7 @@
 > next. It is not a replacement for the code or for the system contract in
 > [PROJECT_GUIDE.md](PROJECT_GUIDE.md).
 >
-> **Last updated:** 1 December 2026
+> **Last updated:** 2 December 2026
 > **Repository:** `D:\SMS\RideApp`
 > **Branch:** `main`
 > **Current phase:** three independent local demos are feature-complete for the
@@ -731,6 +731,24 @@ a review checklist item.
 
 ## 9. Work log (newest first)
 
+### 2026-12-02 — Wire live Gebeta Directions and map framing into Zemen Pro
+
+- **Change:** Wired `GebetaMapsService.getDirections(...)` into `ProStore.simulateIncoming`
+  and `ProStore.refreshJobRoute(jobId)` so simulated and resumed driver jobs fetch real
+  Addis Ababa road polylines, distance, and duration instead of keeping `route: const []`.
+  Increased `DriverHomeScreen`'s Gebeta map card height from `168` to `220` with
+  `showDriverPin: true` and `quietMap: true`. Updated `OfferScreen` (`height: 205`,
+  `quietMap: true`) and `JobFlowScreen` (`bottomPadding: 260/295`, floating recenter
+  button, `quietMap: true`) so the route and markers stay framed above the bottom sheet.
+- **Why:** `ZemenPro` previously mounted `GebetaMapWidget` without fetching road routes,
+  leaving empty polylines and bottom-sheet occlusion on active jobs.
+- **Files:** `ZemenPro/lib/core/models/pro_models.dart`,
+  `ZemenPro/lib/core/state/pro_store.dart`, `ZemenPro/lib/screens/driver/driver_home.dart`,
+  `ZemenPro/lib/screens/driver/offer_screen.dart`,
+  `ZemenPro/lib/screens/driver/job_flow_screen.dart`, `PROJECT_DOCUMENT.md`.
+- **Verification:** `ZemenPro`: `flutter analyze --no-pub` clean, `flutter test --no-pub --reporter expanded` 14/14 passed.
+- **Follow-up:** Owner walkthrough on Android Studio emulator with network enabled to confirm live Gebeta tiles and road polylines.
+
 ### 2026-12-01 — Zemen Pro visual parity, partner onboarding/auth flow, and credit visibility
 
 - **Change:** Replaced Zemen Pro's splash, chooser, theme/inputs/cards, and application upload
@@ -844,6 +862,8 @@ a review checklist item.
 
 | Date | App | Command | Result |
 | --- | --- | --- | --- |
+| 2026-12-02 | Zemen Pro | `flutter analyze --no-pub` | No issues |
+| 2026-12-02 | Zemen Pro | `flutter test --no-pub --reporter expanded` | 14/14 passed |
 | 2026-12-01 (latest) | Zemen Pro | `flutter analyze --no-pub` | No issues |
 | 2026-12-01 (latest) | Zemen Pro | `flutter test --no-pub --reporter expanded` | 14/14 passed |
 | 2026-12-01 (latest) | ZemenApp | `flutter analyze --no-pub` | No issues |
